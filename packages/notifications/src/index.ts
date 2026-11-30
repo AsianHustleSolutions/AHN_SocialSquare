@@ -23,7 +23,7 @@ export {
   type PublishedLink,
 } from './types.js';
 
-export { notificationContent, type NotificationContent } from './content.js';
+export { accountLabel, notificationContent, type NotificationContent } from './content.js';
 
 export {
   EMAIL_DELIVERY_ENABLED,

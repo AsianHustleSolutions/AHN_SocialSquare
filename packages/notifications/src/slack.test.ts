@@ -205,6 +205,27 @@ describe('rendering', () => {
     expect(section).not.toContain('did not go out');
   });
 
+  it('names the network beside each account in the list of links', () => {
+    const message = renderSlackMessage({
+      ...base,
+      event: {
+        type: 'publishing.published',
+        postTitle: 'Spring launch',
+        live: [
+          {
+            accountName: 'Acme Bakery',
+            platform: 'INSTAGRAM',
+            permalink: 'https://instagram.test/p/1',
+          },
+        ],
+        partial: false,
+      },
+    });
+    const section = (message.blocks?.[0] as { text: { text: string } }).text.text;
+
+    expect(section).toContain('<https://instagram.test/p/1|Instagram (Acme Bakery)>');
+  });
+
   it('gives the reason a publish failed', () => {
     const message = renderSlackMessage({
       ...base,

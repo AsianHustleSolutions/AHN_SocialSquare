@@ -618,6 +618,12 @@ Cách đọc:
   - **Việc của anh:** vào Settings → Accounts, kết nối lại tài khoản Instagram đó, rồi bấm Retry cho bài.
   - Kiểm tra: typecheck, lint, 1950 unit test đạt (9 test mới; 2 test Instagram đã chạy thử với code cũ và fail đúng như mong đợi). Chưa xem giao diện thẻ Attempts.
 
+- **Thông báo ghi kèm tên nền tảng (bổ sung D-129).** Anh báo thông báo chỉ ghi tên tài khoản mà không ghi nền tảng, kể cả thông báo chuyển về ClickUp. Social Square không gửi thẳng vào ClickUp, nên tin trong ClickUp đi qua email hoặc Slack. Hai kênh này dùng chung một đoạn chữ, nên sửa một chỗ là đủ cho cả hai.
+  - Mọi thông báo có nhắc tài khoản giờ ghi nền tảng trước: "Black Friday sale did not publish to **Instagram (AHN Media)**". Áp dụng cho đăng lỗi, không xác định được kết quả, tài khoản cần kết nối lại hoặc đã kết nối lại, tin nhắn mới, khách cần người trả lời, và danh sách link khi bài đã đăng (cả trên Slack). Áp dụng cho in-app, tiêu đề email và Slack.
+  - Lý do đăng lỗi trong thông báo giờ dùng nguyên văn lời của nền tảng nếu có (ví dụ "Error validating access token: The session has been invalidated…"), không lặp lại câu chung chung.
+  - Thông báo đã ghi trước khi deploy vẫn giữ chữ cũ.
+  - Kiểm tra: typecheck, lint, 1957 unit test đạt (7 test mới). Đã in thử đoạn chữ thật của từng kênh cho trường hợp Instagram ở trên.
+
 ---
 
 ## Nền tảng mạng xã hội — ngày tích hợp

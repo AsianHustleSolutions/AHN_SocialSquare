@@ -811,6 +811,7 @@ export async function checkAccountHealth(
         id: account.id,
         status: account.status,
         displayName: account.displayName,
+        platform: account.platform,
         workspaceId: account.workspaceId,
         brandId: account.brandId,
       },

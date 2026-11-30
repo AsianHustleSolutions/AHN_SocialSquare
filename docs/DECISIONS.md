@@ -5530,6 +5530,19 @@ written only when `RESEND_API_KEY` is set (D-080), and Resend refuses every
 send until `ahnmedia.com` is verified there. The settings page says whether
 email is on and which address it comes from.
 
+### The platform is named (added 2026-11-30)
+
+Every notification that names an account now names its network first:
+"Black Friday sale did not publish to **Instagram (AHN Media)**". An agency
+names a client's Page, Instagram and Threads alike, so the account name alone
+did not say where something failed — and a notification forwarded out of the
+product (the agency routes them into ClickUp) has no page around it to tell.
+Every account-bearing event carries `platform`, every producer passes it, and
+`accountLabel` in `@orbit/notifications` writes it, from `PLATFORM_LABELS` in
+`@orbit/core` (which also replaced the engine's private copy). It covers
+in-app, email subjects and Slack, including the list of live links. Rows
+written before this keep the wording they were written with.
+
 ### Not done
 
 - A manual "check connection" in the web app does not post to Slack: the
@@ -5586,8 +5599,10 @@ Meta's code through `normalizeGraphError`.
   code, subcode and trace id. Read through `platformReason` in `@orbit/core`;
   the publishing status endpoint returns those two lines, not the stored
   record.
-- The `publishing.failed` notification (in-app, email, Slack — D-129) appends
-  the same sentence to its reason.
+- The `publishing.failed` notification (in-app, email, Slack — D-129) gives
+  the platform's words as its reason where there are any, and the adapter's
+  sentence otherwise. Our per-code summary already opens it, so the two are
+  not repeated side by side.
 
 ### What it does not do
 

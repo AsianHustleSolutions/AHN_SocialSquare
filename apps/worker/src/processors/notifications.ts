@@ -163,6 +163,8 @@ export async function describeNotification(
               createdById: true,
             },
           },
+          // Which network, as well as which account (D-129).
+          platform: true,
           socialAccount: { select: { displayName: true } },
         },
       });
@@ -178,6 +180,7 @@ export async function describeNotification(
                 type: 'publishing.failed',
                 postTitle: postLabel(post.title, post.body),
                 accountName: variant.socialAccount.displayName,
+                platform: variant.platform,
                 // The same wording the publishing log shows, so the two agree.
                 summary: presentFailure(errorCodeOf(variant.lastError)).summary,
                 detail: failureDetail(
@@ -189,6 +192,7 @@ export async function describeNotification(
                 type: 'publishing.needs_review',
                 postTitle: postLabel(post.title, post.body),
                 accountName: variant.socialAccount.displayName,
+                platform: variant.platform,
               },
         resource: {
           resourceType: 'Post',
@@ -290,6 +294,7 @@ export async function describeNotification(
             orderBy: { createdAt: 'asc' },
             select: {
               status: true,
+              platform: true,
               externalPermalink: true,
               socialAccount: { select: { displayName: true } },
             },
@@ -310,6 +315,7 @@ export async function describeNotification(
           postTitle: postLabel(post.title, post.body),
           live: live.slice(0, MAX_LINKS).map((variant) => ({
             accountName: variant.socialAccount.displayName,
+            platform: variant.platform,
             permalink: variant.externalPermalink,
           })),
           partial: live.length < post.variants.length,
@@ -448,20 +454,19 @@ function errorMessageOf(value: unknown): string | null {
 }
 
 /**
- * Our sentence for the failure, then what the platform said (D-130).
+ * Why the publish failed, in the most specific words there are (D-130).
  *
- * "The platform rejected this post" is true of a revoked token and of a
- * caption too long alike; the platform's own words are what tell them apart,
- * and they used to reach only the worker log.
+ * The platform's own, where it gave any: "The platform rejected this post"
+ * is true of a revoked token and of a caption too long alike, and only the
+ * platform's words tell them apart. Otherwise the adapter's sentence. The
+ * notification already opens with our summary for the code, so repeating our
+ * sentence beside the platform's would only say the same thing twice.
  */
 function failureDetail(
   attempt: { errorMessage: string | null; providerMeta: unknown } | null,
   fallback: string | null,
 ): string | null {
-  const ours = attempt?.errorMessage ?? fallback;
-  const said = platformReason(attempt?.providerMeta).message;
-  if (!said || said === ours) return ours;
-  return ours ? `${ours} The platform said: ${said}` : `The platform said: ${said}`;
+  return platformReason(attempt?.providerMeta).message ?? attempt?.errorMessage ?? fallback;
 }
 
 /** More links than this is a post nobody reads the list of. */

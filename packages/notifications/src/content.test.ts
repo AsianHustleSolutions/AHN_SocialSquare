@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { notificationContent } from './content.js';
+import { accountLabel, notificationContent } from './content.js';
 import { NOTIFICATION_TYPES, isNotificationType, type NotificationEvent } from './types.js';
 
 /**
@@ -93,6 +93,80 @@ describe('every notification type', () => {
     }
     expect(isNotificationType('post.deleted')).toBe(false);
     expect(isNotificationType('')).toBe(false);
+  });
+});
+
+describe('naming the platform', () => {
+  // An agency names a client's Page, Instagram and Threads alike, so the
+  // account name alone did not say where a post failed (D-129, 2026-11-30).
+  it('names the platform first, then the account', () => {
+    expect(accountLabel('Acme Bakery', 'INSTAGRAM')).toBe('Instagram (Acme Bakery)');
+    expect(accountLabel('Acme Bakery', 'X')).toBe('X (Acme Bakery)');
+  });
+
+  it('does not repeat an account named after its platform', () => {
+    expect(accountLabel('Instagram', 'INSTAGRAM')).toBe('Instagram');
+  });
+
+  it('falls back to the account name when the platform is unknown', () => {
+    expect(accountLabel('Acme Bakery', null)).toBe('Acme Bakery');
+    expect(accountLabel('Acme Bakery', undefined)).toBe('Acme Bakery');
+  });
+
+  it('says which network a post did not publish to', () => {
+    const content = notificationContent({
+      type: 'publishing.failed',
+      postTitle: 'Spring launch',
+      accountName: 'Acme Bakery',
+      platform: 'INSTAGRAM',
+      summary: 'The connection to this account has expired.',
+    });
+
+    expect(content.title).toBe('Spring launch did not publish to Instagram (Acme Bakery)');
+  });
+
+  it('names the network of every account an alert is about', () => {
+    const titles = [
+      notificationContent({
+        type: 'social_account.needs_reconnect',
+        accountName: 'Acme Bakery',
+        platform: 'THREADS',
+      }).title,
+      notificationContent({
+        type: 'publishing.needs_review',
+        postTitle: 'Spring launch',
+        accountName: 'Acme Bakery',
+        platform: 'THREADS',
+      }).title,
+      notificationContent({
+        type: 'message.received',
+        accountName: 'Acme Bakery',
+        platform: 'THREADS',
+      }).title,
+      notificationContent({
+        type: 'message.needs_human',
+        accountName: 'Acme Bakery',
+        platform: 'THREADS',
+        reason: 'refund request',
+      }).title,
+    ];
+
+    for (const title of titles) expect(title).toContain('Threads (Acme Bakery)');
+  });
+
+  it('names the network of each account a post went live on', () => {
+    const content = notificationContent({
+      type: 'publishing.published',
+      postTitle: 'Spring launch',
+      live: [
+        { accountName: 'Acme Bakery', platform: 'FACEBOOK', permalink: 'https://facebook.test/1' },
+        { accountName: 'Acme Bakery', platform: 'X', permalink: 'https://x.test/1' },
+      ],
+      partial: false,
+    });
+
+    expect(content.body).toContain('Facebook (Acme Bakery): https://facebook.test/1');
+    expect(content.body).toContain('X (Acme Bakery): https://x.test/1');
   });
 });
 

@@ -148,6 +148,7 @@ async function describeAccount(db: TenantDb, accountId: string) {
     select: {
       id: true,
       displayName: true,
+      platform: true,
       status: true,
       healthError: true,
       workspaceId: true,
@@ -161,6 +162,7 @@ async function describeAccount(db: TenantDb, accountId: string) {
     event: {
       type: 'social_account.needs_reconnect' as const,
       accountName: account.displayName,
+      platform: account.platform,
       reason: account.healthError,
     },
     resource: {

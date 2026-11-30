@@ -631,6 +631,7 @@ async function escalate(
         event: {
           type: 'message.needs_human',
           accountName: state.socialAccount.displayName,
+          platform: state.socialAccount.platform,
           // The kind of matter, never the customer's words.
           reason: input.category.toLowerCase().replaceAll('_', ' '),
         },

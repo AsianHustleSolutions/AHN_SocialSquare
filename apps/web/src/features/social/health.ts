@@ -1,6 +1,7 @@
 import {
   classifyHealthChange,
   type HealthChange,
+  type Platform,
   type SocialAccountStatus,
   type TenantContext,
 } from '@orbit/core';
@@ -35,6 +36,8 @@ export interface AccountForHealth {
   id: string;
   status: SocialAccountStatus;
   displayName: string;
+  /** Named in the notification beside the account (D-129). */
+  platform: Platform;
   workspaceId: string;
   brandId: string;
 }
@@ -92,10 +95,15 @@ export async function applyHealthVerdict(
     await notify(db, ctx, {
       event:
         verdict.status === 'ACTIVE'
-          ? { type: 'social_account.reconnected', accountName: account.displayName }
+          ? {
+              type: 'social_account.reconnected',
+              accountName: account.displayName,
+              platform: account.platform,
+            }
           : {
               type: 'social_account.needs_reconnect',
               accountName: account.displayName,
+              platform: account.platform,
               reason: verdict.message,
             },
       resource: {

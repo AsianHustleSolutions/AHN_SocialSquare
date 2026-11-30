@@ -1,3 +1,5 @@
+import type { Platform } from '@orbit/core';
+
 /**
  * What the product can tell someone about (SRS §22, T1.15).
  *
@@ -96,6 +98,11 @@ export function notificationTypesFor(audience: NotificationAudience): readonly N
 /**
  * The facts a notification is rendered from.
  *
+ * Every event that names an account also carries its `platform` (D-129, added
+ * 2026-11-30). An agency names a client's Facebook Page, Instagram and Threads
+ * the same, so "did not publish to Acme Bakery" did not say where — and a
+ * notification forwarded out of the product has no page around it to tell.
+ *
  * Deliberately the *display* facts, resolved by the producer, not ids for the
  * renderer to chase. A notification row has to stay readable years later, when
  * the post may have been renamed or the account disconnected — so the title it
@@ -105,10 +112,15 @@ export type NotificationEvent =
   | {
       type: 'social_account.needs_reconnect';
       accountName: string;
+      platform?: Platform | null | undefined;
       /** The provider's safe explanation. Never provider JSON, never a token. */
       reason?: string | null | undefined;
     }
-  | { type: 'social_account.reconnected'; accountName: string }
+  | {
+      type: 'social_account.reconnected';
+      accountName: string;
+      platform?: Platform | null | undefined;
+    }
   | {
       type: 'post.approval_requested';
       postTitle: string;
@@ -133,6 +145,7 @@ export type NotificationEvent =
       type: 'publishing.failed';
       postTitle: string;
       accountName: string;
+      platform?: Platform | null | undefined;
       /** From `presentFailure`, so the wording matches the publishing log. */
       summary: string;
       /**
@@ -142,7 +155,12 @@ export type NotificationEvent =
        */
       detail?: string | null | undefined;
     }
-  | { type: 'publishing.needs_review'; postTitle: string; accountName: string }
+  | {
+      type: 'publishing.needs_review';
+      postTitle: string;
+      accountName: string;
+      platform?: Platform | null | undefined;
+    }
   /**
    * A post finished publishing with at least one account live (D-129).
    *
@@ -202,16 +220,22 @@ export type NotificationEvent =
    * belong in a table built for "something happened". The conversation itself
    * is one click away.
    */
-  | { type: 'message.received'; accountName: string }
+  | { type: 'message.received'; accountName: string; platform?: Platform | null | undefined }
   /**
    * The assistant could not or would not answer, and a person must (D-108).
    * Carries the kind of matter, never the customer's words or name.
    */
-  | { type: 'message.needs_human'; accountName: string; reason: string };
+  | {
+      type: 'message.needs_human';
+      accountName: string;
+      platform?: Platform | null | undefined;
+      reason: string;
+    };
 
 /** One account a post went out on, and where to see it there. */
 export interface PublishedLink {
   accountName: string;
+  platform?: Platform | null | undefined;
   /** Absent when the platform gave no public URL (a private TikTok, say). */
   permalink: string | null;
 }

@@ -299,7 +299,11 @@ export async function ingestMessageEvent(input: {
       });
 
       await notify(db, ctx, {
-        event: { type: 'message.received', accountName: account.displayName },
+        event: {
+          type: 'message.received',
+          accountName: account.displayName,
+          platform: account.platform,
+        },
         resource: {
           resourceType: 'SocialConversation',
           resourceId: result.conversationId,

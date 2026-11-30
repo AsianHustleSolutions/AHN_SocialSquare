@@ -46,6 +46,23 @@ export const PLATFORMS = [
 ] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
+/**
+ * How a platform is named to a person — in notifications, email and Slack,
+ * where an account name alone does not say which network it is on (an agency
+ * names a client's Facebook Page, Instagram and Threads the same).
+ */
+export const PLATFORM_LABELS: Record<Platform, string> = {
+  FACEBOOK: 'Facebook',
+  INSTAGRAM: 'Instagram',
+  LINKEDIN: 'LinkedIn',
+  X: 'X',
+  TIKTOK: 'TikTok',
+  YOUTUBE: 'YouTube',
+  THREADS: 'Threads',
+  PINTEREST: 'Pinterest',
+  BLUESKY: 'Bluesky',
+};
+
 export const SOCIAL_ACCOUNT_STATUSES = [
   'ACTIVE',
   'NEEDS_RECONNECT',

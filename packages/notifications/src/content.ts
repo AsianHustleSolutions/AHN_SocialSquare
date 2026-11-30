@@ -1,3 +1,4 @@
+import { PLATFORM_LABELS, type Platform } from '@orbit/core';
 import type { NotificationEvent } from './types.js';
 
 /**
@@ -25,7 +26,7 @@ export function notificationContent(event: NotificationEvent): NotificationConte
   switch (event.type) {
     case 'social_account.needs_reconnect':
       return {
-        title: `${event.accountName} needs reconnecting`,
+        title: `${accountLabel(event.accountName, event.platform)} needs reconnecting`,
         body:
           (event.reason ?? 'The connection to this account is no longer valid.') +
           ' Posts scheduled for it will not publish until someone reconnects it.',
@@ -33,7 +34,7 @@ export function notificationContent(event: NotificationEvent): NotificationConte
 
     case 'social_account.reconnected':
       return {
-        title: `${event.accountName} is connected again`,
+        title: `${accountLabel(event.accountName, event.platform)} is connected again`,
         body: 'Scheduled posts for this account will publish as normal.',
       };
 
@@ -67,15 +68,16 @@ export function notificationContent(event: NotificationEvent): NotificationConte
       const reason =
         detail && detail !== event.summary.trim() ? ` Reason: ${truncate(detail, 500)}` : '';
       return {
-        title: `${event.postTitle} did not publish to ${event.accountName}`,
+        title: `${event.postTitle} did not publish to ${accountLabel(event.accountName, event.platform)}`,
         body: `${event.summary}${reason} Open the publishing log to see what to do next.`,
       };
     }
 
     case 'publishing.published': {
-      const links = event.live.map((link) =>
-        link.permalink ? `${link.accountName}: ${link.permalink}` : link.accountName,
-      );
+      const links = event.live.map((link) => {
+        const name = accountLabel(link.accountName, link.platform);
+        return link.permalink ? `${name}: ${link.permalink}` : name;
+      });
       return {
         title: event.partial
           ? `${event.postTitle} went out on some of its accounts`
@@ -100,7 +102,7 @@ export function notificationContent(event: NotificationEvent): NotificationConte
 
     case 'publishing.needs_review':
       return {
-        title: `Check whether ${event.postTitle} went out on ${event.accountName}`,
+        title: `Check whether ${event.postTitle} went out on ${accountLabel(event.accountName, event.platform)}`,
         // Deliberately not "it failed": we do not know, and saying so is the
         // whole point of parking it (decision D-027).
         body:
@@ -132,13 +134,13 @@ export function notificationContent(event: NotificationEvent): NotificationConte
 
     case 'message.received':
       return {
-        title: `New message for ${event.accountName}`,
+        title: `New message for ${accountLabel(event.accountName, event.platform)}`,
         body: 'Someone is waiting for a reply. Open the conversation to answer it.',
       };
 
     case 'message.needs_human':
       return {
-        title: `A customer of ${event.accountName} needs a person`,
+        title: `A customer of ${accountLabel(event.accountName, event.platform)} needs a person`,
         body: `The AI assistant handed this conversation over (${event.reason}). Reply as soon as you can.`,
       };
 
@@ -147,6 +149,23 @@ export function notificationContent(event: NotificationEvent): NotificationConte
       throw new Error(`Unhandled notification event: ${JSON.stringify(exhaustive)}`);
     }
   }
+}
+
+/**
+ * An account as a person should read it: `Instagram (Acme Bakery)` (D-129,
+ * added 2026-11-30).
+ *
+ * The platform first, because it is the half the account name cannot supply —
+ * an agency names a client's Page, Instagram and Threads alike — and the half
+ * that survives a subject line cut short on a phone. Just the name when the
+ * producer did not know the platform.
+ */
+export function accountLabel(accountName: string, platform: Platform | null | undefined): string {
+  if (!platform) return accountName;
+  const label = PLATFORM_LABELS[platform] ?? platform;
+  return accountName.trim().toLowerCase() === label.toLowerCase()
+    ? label
+    : `${label} (${accountName})`;
 }
 
 /**

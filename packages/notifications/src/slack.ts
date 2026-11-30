@@ -4,7 +4,7 @@ import {
   ProviderUnavailableError,
   ProviderValidationError,
 } from '@orbit/core';
-import { notificationContent } from './content.js';
+import { accountLabel, notificationContent } from './content.js';
 import type { NotificationEvent, NotificationType } from './types.js';
 
 /**
@@ -455,10 +455,11 @@ export function renderSlackTest(organizationName: string): SlackMessage {
 function publishedBody(
   event: Extract<NotificationEvent, { type: 'publishing.published' }>,
 ): string {
-  const lines = event.live.map(
-    (link) =>
-      `• ${link.permalink ? slackLink(link.permalink, link.accountName) : escapeSlack(link.accountName)}`,
-  );
+  const lines = event.live.map((link) => {
+    // `Instagram (Acme Bakery)`: which network, not just which account.
+    const name = accountLabel(link.accountName, link.platform);
+    return `• ${link.permalink ? slackLink(link.permalink, name) : escapeSlack(name)}`;
+  });
   if (event.partial) {
     lines.push('_The other accounts did not go out — see the publishing log._');
   }

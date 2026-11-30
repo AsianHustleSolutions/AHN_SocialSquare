@@ -1,6 +1,7 @@
 import {
   CLAIM_TTL_MS,
   HEALTH_CONFIRM_DELAY_MS,
+  PLATFORM_LABELS,
   PublishingTimeoutError,
   RECONCILE_WINDOW_MS,
   THREAD_CONTINUES,
@@ -91,18 +92,6 @@ const CLAIM_RECHECK_MARGIN_MS = 30_000;
 
 /** A platform this worker has no adapter for — its credentials are not set. */
 export const PROVIDER_NOT_CONFIGURED = 'PROVIDER_NOT_CONFIGURED';
-
-const PLATFORM_LABEL: Record<Platform, string> = {
-  FACEBOOK: 'Facebook',
-  INSTAGRAM: 'Instagram',
-  THREADS: 'Threads',
-  TIKTOK: 'TikTok',
-  YOUTUBE: 'YouTube',
-  LINKEDIN: 'LinkedIn',
-  PINTEREST: 'Pinterest',
-  X: 'X',
-  BLUESKY: 'Bluesky',
-};
 
 export type PublishOutcomeKind =
   'PUBLISHED' | 'ALREADY_SETTLED' | 'NOT_CLAIMABLE' | 'DEFERRED' | 'FAILED' | 'PARKED';
@@ -516,7 +505,7 @@ async function failUnconfigured(
   run: ClaimedRun,
   variant: { platform: Platform; postId: string; workspaceId: string; brandId: string },
 ): Promise<PublishRunResult> {
-  const label = PLATFORM_LABEL[variant.platform] ?? variant.platform;
+  const label = PLATFORM_LABELS[variant.platform] ?? variant.platform;
 
   logger.error('platform is not set up on this worker; failed the publish without calling it', {
     platform: variant.platform,

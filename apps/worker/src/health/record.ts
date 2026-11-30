@@ -2,6 +2,7 @@ import {
   NotFoundError,
   classifyHealthChange,
   type HealthChange,
+  type Platform,
   type SocialAccountStatus,
   type TenantContext,
 } from '@orbit/core';
@@ -94,6 +95,7 @@ type AccountRow = {
   id: string;
   status: SocialAccountStatus;
   displayName: string;
+  platform: Platform;
   workspaceId: string;
   brandId: string;
 };
@@ -149,10 +151,15 @@ async function notifyHealthChange(
   await notify(db, input.ctx, {
     event:
       verdict.status === 'ACTIVE'
-        ? { type: 'social_account.reconnected', accountName: account.displayName }
+        ? {
+            type: 'social_account.reconnected',
+            accountName: account.displayName,
+            platform: account.platform,
+          }
         : {
             type: 'social_account.needs_reconnect',
             accountName: account.displayName,
+            platform: account.platform,
             reason: verdict.message,
           },
     resource: {
