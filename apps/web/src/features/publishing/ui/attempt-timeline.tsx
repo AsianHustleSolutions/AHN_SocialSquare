@@ -25,6 +25,12 @@ export interface AttemptRow {
   errorCode: string | null;
   /** The vetted message the engine stored. Never a provider payload. */
   errorMessage: string | null;
+  /**
+   * What the platform itself said, and its code and trace id (D-130). Our
+   * sentence says what kind of failure it was; this says why.
+   */
+  platformMessage?: string | null | undefined;
+  platformReference?: string | null | undefined;
   errorRetryable: boolean | null;
   correlationId: string;
 }
@@ -97,6 +103,17 @@ export function AttemptTimeline({ attempts }: { attempts: AttemptRow[] }) {
                         <p className="text-sm text-ink-secondary">
                           {attempt.errorMessage ?? presentation.summary}
                         </p>
+                        {attempt.platformMessage && !continuing ? (
+                          <p className="mt-1 text-xs break-words text-ink-secondary">
+                            <span className="font-medium text-ink">The platform said:</span>{' '}
+                            {attempt.platformMessage}
+                          </p>
+                        ) : null}
+                        {attempt.platformReference && !continuing ? (
+                          <p className="mt-0.5 font-mono text-xs break-all text-ink-muted">
+                            {attempt.platformReference}
+                          </p>
+                        ) : null}
                         <p className="mt-0.5 text-xs text-ink-muted">
                           {continuing
                             ? 'Nothing to do — the next posts follow automatically'

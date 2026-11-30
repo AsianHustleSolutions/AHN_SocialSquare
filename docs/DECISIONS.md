@@ -5541,6 +5541,65 @@ email is on and which address it comes from.
 
 - **Date:** 2026-11-26 · **Status:** IMPLEMENTED (no migration)
 
+
+---
+
+## D-130 — A revoked Instagram token is a dead connection, and every attempt says why
+
+Reported 2026-11-30: a post went out on Threads and X but failed on Instagram
+with "The platform rejected this post. Check the content and try again." The
+worker log said otherwise — `reason: Error validating access token: The
+session has been invalidated because the user changed their password or
+Facebook has changed the session for security reasons.` — but with
+`errorContext: { platform: 'INSTAGRAM' }` and nothing else.
+
+### The cause
+
+Accounts connected through **Instagram Login** (username and password, on
+`graph.instagram.com`) go through `instagramLoginFetch`, which classified a
+refusal by HTTP status alone: 401/403 as authentication, everything else as a
+refusal of the content. Graph's hosts answer almost everything with **HTTP 400**,
+including a revoked token (`OAuthException` 190, subcode 460). So:
+
+- the person was told to edit a post that was fine;
+- `checkAccountAfterCredentialFailure` never asked the health check to look,
+  and the hourly probe read the same 400 the same way, so the account stayed
+  "Active";
+- Meta's code, subcode and trace id were dropped, so nothing on the attempt
+  could say what happened.
+
+The Facebook-login path never had this problem: `GraphClient` classifies by
+Meta's code through `normalizeGraphError`.
+
+### The fix
+
+- `instagramLoginFetch` sends any `{ error: {…} }` body through
+  `normalizeGraphError`, which now takes the platform to report (`INSTAGRAM`),
+  so 190 is AUTHENTICATION, 2207 MEDIA, 4/17/32 RATE_LIMIT, and so on — the same
+  table as Facebook. Only the OAuth token endpoint's older `{ error_message }`
+  shape, seen while connecting, still falls back to the status, now with the
+  status and message kept.
+- **Every failed attempt keeps the adapter's reason** in `providerMeta.reason`
+  (token-shaped strings removed, capped at 300), beside Meta's
+  `providerMessage` / `providerUserMessage` where Meta sent them.
+- **The Attempts card shows it**: "The platform said: …", and a line with the
+  code, subcode and trace id. Read through `platformReason` in `@orbit/core`;
+  the publishing status endpoint returns those two lines, not the stored
+  record.
+- The `publishing.failed` notification (in-app, email, Slack — D-129) appends
+  the same sentence to its reason.
+
+### What it does not do
+
+- Attempts recorded before this change have no stored reason, so they show
+  nothing new. The one reported is fixed by reconnecting the account and
+  retrying; its next failure, if any, will say why.
+- Verified by unit tests (a revoked token and a content refusal on
+  `graph.instagram.com`, both shown to fail against the old code), typecheck
+  and lint. The card has not been seen.
+
+- **Date:** 2026-11-30 · **Status:** IMPLEMENTED (no migration)
+
 ## Known residual gaps
 
 **User references are not tenant-enforceable at the database level.** A `Post`

@@ -38,6 +38,7 @@ import { workerBuild } from '../build-info.js';
 import { claimVariant, releaseClaim, settleClaim, type Claim } from './claim.js';
 import { closeAttempt, findInFlightAttempt, openAttempt, updateJobState } from './attempts.js';
 import { markPostPublishing, rollUpPost } from './rollup.js';
+import { withoutSecrets } from './redact.js';
 import { loadPublishSubject, type PublishSubject } from './subject.js';
 
 /**
@@ -447,8 +448,18 @@ async function classifyAndMaybeReconcile(
       // whitelisted, non-sensitive set the logger emits (codes, http status,
       // Meta's fbtrace id); `scrubMeta` keeps it to flat scalars so nothing
       // structured can smuggle a payload into the column.
+      //
+      // `reason` is the adapter's own message — what the worker log calls
+      // `reason` — so the attempt says *why* even where the platform wrote no
+      // sentence for a person (D-130). Secrets are stripped first.
       ...(isAppError(error)
-        ? { providerMeta: { ...scrubMeta(error.context), ...workerBuild() } }
+        ? {
+            providerMeta: {
+              ...scrubMeta(error.context),
+              ...(error.message ? { reason: withoutSecrets(error.message).slice(0, 300) } : {}),
+              ...workerBuild(),
+            },
+          }
         : {}),
       ...(isAppError(error) && typeof error.context?.['httpStatus'] === 'number'
         ? { httpStatus: error.context['httpStatus'] }

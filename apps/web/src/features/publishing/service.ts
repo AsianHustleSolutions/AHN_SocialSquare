@@ -3,6 +3,7 @@ import {
   NotFoundError,
   clock,
   contentHash,
+  platformReason,
   publishIdempotencyKey,
   publishableVariantStatuses,
   type TenantContext,
@@ -373,6 +374,8 @@ export async function getPublishingStatus(ctx: TenantContext, postId: string) {
                     // The vetted message only — never a provider payload.
                     errorMessage: true,
                     errorRetryable: true,
+                    // Read for `platformReason` below and not returned as is.
+                    providerMeta: true,
                   },
                 },
               },
@@ -382,6 +385,22 @@ export async function getPublishingStatus(ctx: TenantContext, postId: string) {
       },
     });
     if (!post) throw new NotFoundError('Post');
-    return post;
+
+    // What the platform itself said, beside our sentence for the code (D-130):
+    // the reason that was only in the worker log. The stored record stays
+    // behind; only the two derived lines leave.
+    return {
+      ...post,
+      variants: post.variants.map((variant) => ({
+        ...variant,
+        jobs: variant.jobs.map((job) => ({
+          ...job,
+          attempts: job.attempts.map(({ providerMeta, ...attempt }) => {
+            const said = platformReason(providerMeta);
+            return { ...attempt, platformMessage: said.message, platformReference: said.reference };
+          }),
+        })),
+      })),
+    };
   });
 }

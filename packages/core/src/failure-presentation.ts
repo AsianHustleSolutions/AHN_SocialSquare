@@ -218,3 +218,57 @@ export function isRetryOffered(code: string | null | undefined): boolean {
   const presentation = presentFailure(code);
   return presentation.retryable || presentation.action === 'RETRY';
 }
+
+/**
+ * What the platform itself said about a failed attempt (D-130).
+ *
+ * Read from the attempt's stored `providerMeta`, which the engine fills from
+ * the error's whitelisted context: Meta's own sentence for a person where it
+ * wrote one, otherwise its technical message, otherwise the adapter's reason.
+ * `reference` is what the platform's support asks for — its code, subcode and
+ * trace id.
+ *
+ * The stored `errorMessage` is our sentence per error code, and for a code
+ * like `PROVIDER_VALIDATION_ERROR` it is necessarily general ("the platform
+ * rejected this post"). This is the line that says *why*: the reason that used
+ * to be only in the worker log.
+ */
+export interface PlatformReason {
+  message: string | null;
+  reference: string | null;
+}
+
+export function platformReason(providerMeta: unknown): PlatformReason {
+  if (!providerMeta || typeof providerMeta !== 'object' || Array.isArray(providerMeta)) {
+    return { message: null, reference: null };
+  }
+
+  const meta = providerMeta as Record<string, unknown>;
+  const text = (key: string): string | null => {
+    const value = meta[key];
+    return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+  };
+  const scalar = (key: string): string | null => {
+    const value = meta[key];
+    if (typeof value === 'number') return String(value);
+    return text(key);
+  };
+
+  const userTitle = text('providerUserTitle');
+  const userMessage = text('providerUserMessage');
+  const message =
+    (userMessage ? (userTitle ? `${userTitle}: ${userMessage}` : userMessage) : null) ??
+    text('providerMessage') ??
+    text('reason');
+
+  const code = scalar('providerCode');
+  const subcode = scalar('subcode');
+  const trace = text('fbtraceId');
+  const parts = [
+    code ? `code ${code}` : null,
+    subcode ? `subcode ${subcode}` : null,
+    trace ? `trace ${trace}` : null,
+  ].filter((part): part is string => part !== null);
+
+  return { message, reference: parts.length > 0 ? parts.join(' · ') : null };
+}

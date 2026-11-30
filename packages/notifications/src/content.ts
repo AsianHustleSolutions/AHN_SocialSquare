@@ -65,7 +65,7 @@ export function notificationContent(event: NotificationEvent): NotificationConte
       // "The caption is over 2,200 characters".
       const detail = event.detail?.trim();
       const reason =
-        detail && detail !== event.summary.trim() ? ` Reason: ${truncate(detail, 300)}` : '';
+        detail && detail !== event.summary.trim() ? ` Reason: ${truncate(detail, 500)}` : '';
       return {
         title: `${event.postTitle} did not publish to ${event.accountName}`,
         body: `${event.summary}${reason} Open the publishing log to see what to do next.`,

@@ -609,6 +609,15 @@ Cách đọc:
   - **Việc của anh** (OWNER-TODO, mục "Bật email và Slack"): verify domain `ahnmedia.com` trong Resend; đặt `RESEND_API_KEY` và `EMAIL_FROM=socialsquare@ahnmedia.com` trên cả Railway và Vercel; tạo Slack app có Incoming Webhook rồi dán URL vào Settings → Notifications.
   - Kiểm tra: typecheck, lint, 1941 unit test đạt (54 test mới). Chưa chạy được test tích hợp (Docker không chạy; có thêm 1 test tích hợp cho người nhận). Chưa gửi tin Slack thật, chưa xem trang Settings → Notifications.
 
+### 30/11
+
+- **Bài Instagram báo "The platform rejected this post" nhưng thật ra là token bị thu hồi (D-130).** Anh đăng một bài lên Threads, X và Instagram: Threads và X lên được, Instagram báo nội dung bị từ chối, gợi ý "Edit the post". Log worker anh gửi có `reason: Error validating access token: The session has been invalidated because the user changed their password…`, tức là kết nối Instagram đã bị Meta hủy (đổi mật khẩu hoặc Meta reset phiên vì lý do bảo mật), nội dung không có vấn đề gì.
+  - **Nguyên nhân:** tài khoản kết nối bằng Instagram Login (`graph.instagram.com`) phân loại lỗi chỉ theo HTTP status, mà Meta trả lỗi token chết (mã 190) bằng HTTP 400. Vì vậy lỗi bị hiểu thành lỗi nội dung, health check không được gọi nên tài khoản vẫn hiện "Active", và mã lỗi, subcode, trace id của Meta bị bỏ mất.
+  - **Sửa:** lỗi từ `graph.instagram.com` giờ đi qua cùng bảng mã lỗi Meta như Facebook. Token chết được báo đúng là cần kết nối lại, và health check sẽ tự đánh dấu tài khoản.
+  - **Theo yêu cầu "nên log luôn reason ra":** mỗi lần đăng lỗi giờ lưu lý do của nền tảng (đã xóa chuỗi giống token). Thẻ Attempts hiện thêm dòng "The platform said: …" kèm mã lỗi, subcode và trace id. Thông báo đăng lỗi (in-app, email, Slack) cũng kèm câu đó.
+  - **Việc của anh:** vào Settings → Accounts, kết nối lại tài khoản Instagram đó, rồi bấm Retry cho bài.
+  - Kiểm tra: typecheck, lint, 1950 unit test đạt (9 test mới; 2 test Instagram đã chạy thử với code cũ và fail đúng như mong đợi). Chưa xem giao diện thẻ Attempts.
+
 ---
 
 ## Nền tảng mạng xã hội — ngày tích hợp

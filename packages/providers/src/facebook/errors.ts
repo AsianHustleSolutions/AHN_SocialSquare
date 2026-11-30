@@ -88,6 +88,12 @@ export function normalizeGraphError(
   body: GraphErrorBody,
   httpStatus: number,
   headers?: Headers,
+  /**
+   * Which product the error is reported as. `graph.instagram.com` speaks the
+   * same error format with the same codes (D-130), so Instagram Login reuses
+   * this mapping rather than guessing from the HTTP status.
+   */
+  platform: 'FACEBOOK' | 'INSTAGRAM' | 'THREADS' = 'FACEBOOK',
 ): AppError {
   const error = body.error ?? {};
   const kind = facebookErrorMap.classify(error.code, httpStatus);
@@ -113,7 +119,7 @@ export function normalizeGraphError(
   const metaSays = userText ? (userTitle ? `${userTitle}: ${userText}` : userText) : undefined;
   const contentRefusal = kind === 'VALIDATION' || kind === 'MEDIA';
 
-  return toAppError('FACEBOOK', {
+  return toAppError(platform, {
     kind,
     message: error.message ?? `Graph API error (HTTP ${httpStatus})`,
     providerCode: error.code,

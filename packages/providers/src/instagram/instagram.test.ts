@@ -671,6 +671,73 @@ describe('publishing on the username-login surface', () => {
     // Nothing reached the Facebook Graph client's recorded calls.
     expect(graph.calls).toHaveLength(0);
   });
+
+  /**
+   * D-130. graph.instagram.com answers in Graph's format, on HTTP 400. Read by
+   * status alone, a revoked token came back as "the platform rejected this
+   * post" — edit advice for a post that was fine, no health check, and no code.
+   */
+  async function publishAnswered(status: number, body: unknown): Promise<unknown> {
+    const globalFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+
+    try {
+      await provider(graph).publish(
+        publishContext({
+          credential: { accessToken: 'ig-token', scopes: INSTAGRAM_LOGIN_SCOPES },
+        }),
+      );
+    } catch (error) {
+      return error;
+    } finally {
+      globalThis.fetch = globalFetch;
+    }
+    throw new Error('expected the publish to fail');
+  }
+
+  it('reads a revoked token as a dead connection, keeping Meta’s code and trace id', async () => {
+    const error = (await publishAnswered(400, {
+      error: {
+        message:
+          'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.',
+        type: 'OAuthException',
+        code: 190,
+        error_subcode: 460,
+        fbtrace_id: 'AbCdEf123',
+      },
+    })) as { code: string; context: Record<string, unknown> };
+
+    expect(error.code).toBe('PROVIDER_AUTHENTICATION_ERROR');
+    expect(error.context).toMatchObject({
+      platform: 'INSTAGRAM',
+      providerCode: 190,
+      httpStatus: 400,
+      subcode: 460,
+      fbtraceId: 'AbCdEf123',
+    });
+    expect(String(error.context['providerMessage'])).toContain('session has been invalidated');
+  });
+
+  it('still reads a refusal of the content as one, in Meta’s own words', async () => {
+    const error = (await publishAnswered(400, {
+      error: {
+        message: 'Invalid parameter',
+        type: 'OAuthException',
+        code: 100,
+        error_user_title: 'Caption too long',
+        error_user_msg: 'The caption can be at most 2,200 characters.',
+      },
+    })) as { code: string; userMessage: string };
+
+    expect(error.code).toBe('PROVIDER_VALIDATION_ERROR');
+    expect(error.userMessage).toBe(
+      'Caption too long: The caption can be at most 2,200 characters.',
+    );
+  });
 });
 
 describe('reconciliation', () => {

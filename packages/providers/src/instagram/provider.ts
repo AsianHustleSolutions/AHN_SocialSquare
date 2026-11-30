@@ -35,7 +35,11 @@ import type {
   SocialProvider,
 } from '../types.js';
 import { GraphClient, type GraphClientOptions } from '../facebook/client.js';
-import { reauthorizationReason } from '../facebook/errors.js';
+import {
+  normalizeGraphError,
+  reauthorizationReason,
+  type GraphErrorBody,
+} from '../facebook/errors.js';
 import {
   metaWebhookChallenge,
   parseMetaWebhook,
@@ -393,19 +397,46 @@ export class InstagramProvider implements SocialProvider {
    * its error map and its base URL — does not apply. Errors are normalised
    * through the same `toAppError` so the rest of the system sees one shape.
    */
+  /**
+   * One call to Instagram Login's hosts, and what its refusals mean (D-130).
+   *
+   * `graph.instagram.com` answers in Graph's error format — `{ error: { code,
+   * error_subcode, fbtrace_id, … } }` — and, like Graph, with HTTP 400 for
+   * almost everything. This used to classify on the status alone, so a revoked
+   * token (`OAuthException` 190, on a 400) was reported as "the platform
+   * rejected this post": the person was told to edit content that was fine,
+   * the health check was never asked to look at the account, and Meta's code
+   * and trace id were thrown away. It now goes through the same mapping as
+   * Graph. Only the OAuth token endpoint's older `{ error_message }` shape,
+   * seen while connecting, still falls back to the status.
+   */
   private async instagramLoginFetch<T>(url: string, init?: RequestInit): Promise<T> {
     const response = await fetch(url, init);
     const body: unknown = await response.json().catch(() => null);
+    const graphError = (body as GraphErrorBody | null)?.error;
+
+    if (graphError && typeof graphError === 'object') {
+      throw normalizeGraphError(
+        body as GraphErrorBody,
+        response.status,
+        response.headers,
+        'INSTAGRAM',
+      );
+    }
 
     if (!response.ok) {
+      const legacy = body as { error_message?: string; error_type?: string } | null;
       const message =
-        (body as { error_message?: string; error?: { message?: string } } | null)?.error_message ??
-        (body as { error?: { message?: string } } | null)?.error?.message ??
-        `Instagram login request failed (${response.status})`;
+        legacy?.error_message ?? `Instagram login request failed (${response.status})`;
 
       throw toAppError('INSTAGRAM', {
         kind: response.status === 401 || response.status === 403 ? 'AUTHENTICATION' : 'VALIDATION',
         message,
+        httpStatus: response.status,
+        meta: {
+          ...(legacy?.error_type ? { type: legacy.error_type.slice(0, 100) } : {}),
+          providerMessage: message.slice(0, 300),
+        },
       });
     }
 

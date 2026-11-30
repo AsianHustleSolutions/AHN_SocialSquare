@@ -382,6 +382,8 @@ export default async function ComposerPage({ params }: PageProps) {
                       externalPostId: null,
                       errorCode: attempt.errorCode,
                       errorMessage: attempt.errorMessage,
+                      platformMessage: attempt.platformMessage,
+                      platformReference: attempt.platformReference,
                       errorRetryable: attempt.errorRetryable,
                       correlationId: '',
                     }))}

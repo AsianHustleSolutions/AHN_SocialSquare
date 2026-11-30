@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_CODES } from './errors.js';
-import { isRetryOffered, presentFailure } from './failure-presentation.js';
+import { isRetryOffered, presentFailure, platformReason } from './failure-presentation.js';
 
 describe('presentFailure', () => {
   it('explains every code in the taxonomy', () => {
@@ -111,5 +111,47 @@ describe('isRetryOffered', () => {
   it('does not offer a retry for an unresolved publish', () => {
     // Offering "try again" here is offering to double-post.
     expect(isRetryOffered('PUBLISHING_TIMEOUT')).toBe(false);
+  });
+});
+
+describe('platformReason', () => {
+  it('gives Meta’s technical message and the references support asks for', () => {
+    // The shape a revoked Instagram token leaves on the attempt (D-130).
+    expect(
+      platformReason({
+        platform: 'INSTAGRAM',
+        providerCode: 190,
+        httpStatus: 400,
+        subcode: 460,
+        fbtraceId: 'AbCdEf123',
+        providerMessage: 'Error validating access token: The session has been invalidated.',
+        workerCommit: 'abc1234',
+      }),
+    ).toEqual({
+      message: 'Error validating access token: The session has been invalidated.',
+      reference: 'code 190 · subcode 460 · trace AbCdEf123',
+    });
+  });
+
+  it('prefers the sentence Meta wrote for a person', () => {
+    expect(
+      platformReason({
+        providerMessage: 'Invalid parameter',
+        providerUserTitle: 'Caption too long',
+        providerUserMessage: 'The caption can be at most 2,200 characters.',
+      }).message,
+    ).toBe('Caption too long: The caption can be at most 2,200 characters.');
+  });
+
+  it('falls back to the adapter’s own reason', () => {
+    expect(platformReason({ reason: 'Tweet text is too long' }).message).toBe(
+      'Tweet text is too long',
+    );
+  });
+
+  it('says nothing when nothing was stored', () => {
+    for (const empty of [null, undefined, 'text', [], {}, { platform: 'INSTAGRAM' }]) {
+      expect(platformReason(empty)).toEqual({ message: null, reference: null });
+    }
   });
 });

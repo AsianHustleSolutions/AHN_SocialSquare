@@ -1,4 +1,10 @@
-import { NotFoundError, ValidationError, presentFailure, type ErrorCode } from '@orbit/core';
+import {
+  NotFoundError,
+  ValidationError,
+  platformReason,
+  presentFailure,
+  type ErrorCode,
+} from '@orbit/core';
 import { NOTIFICATION_WORKER_CAPABILITIES } from '@orbit/auth';
 import { withTenant, type TenantDb } from '@orbit/db';
 import { logError, logger } from '@orbit/observability';
@@ -141,7 +147,8 @@ export async function describeNotification(
                 where: { errorMessage: { not: null } },
                 orderBy: { attemptNumber: 'desc' },
                 take: 1,
-                select: { errorMessage: true },
+                // And what the platform itself said (D-130).
+                select: { errorMessage: true, providerMeta: true },
               },
             },
           },
@@ -173,8 +180,10 @@ export async function describeNotification(
                 accountName: variant.socialAccount.displayName,
                 // The same wording the publishing log shows, so the two agree.
                 summary: presentFailure(errorCodeOf(variant.lastError)).summary,
-                detail:
-                  variant.jobs[0]?.attempts[0]?.errorMessage ?? errorMessageOf(variant.lastError),
+                detail: failureDetail(
+                  variant.jobs[0]?.attempts[0] ?? null,
+                  errorMessageOf(variant.lastError),
+                ),
               }
             : {
                 type: 'publishing.needs_review',
@@ -436,6 +445,23 @@ function errorMessageOf(value: unknown): string | null {
     if (typeof message === 'string' && message.trim().length > 0) return message;
   }
   return null;
+}
+
+/**
+ * Our sentence for the failure, then what the platform said (D-130).
+ *
+ * "The platform rejected this post" is true of a revoked token and of a
+ * caption too long alike; the platform's own words are what tell them apart,
+ * and they used to reach only the worker log.
+ */
+function failureDetail(
+  attempt: { errorMessage: string | null; providerMeta: unknown } | null,
+  fallback: string | null,
+): string | null {
+  const ours = attempt?.errorMessage ?? fallback;
+  const said = platformReason(attempt?.providerMeta).message;
+  if (!said || said === ours) return ours;
+  return ours ? `${ours} The platform said: ${said}` : `The platform said: ${said}`;
 }
 
 /** More links than this is a post nobody reads the list of. */
