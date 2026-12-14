@@ -242,7 +242,7 @@ async function cors() {
     .filter(Boolean);
 
   if (origins.length === 0) {
-    console.error('Set CORS_ORIGINS, e.g. https://www.socialsquare.site');
+    console.error('Set CORS_ORIGINS, e.g. https://www.ahnsocialsquare.site');
     process.exit(1);
   }
   for (const origin of origins) {

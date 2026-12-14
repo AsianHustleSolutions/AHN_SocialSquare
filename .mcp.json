@@ -2,7 +2,7 @@
   "mcpServers": {
     "social-square": {
       "type": "http",
-      "url": "https://www.socialsquare.site/api/mcp"
+      "url": "https://www.ahnsocialsquare.site/api/mcp"
     }
   }
 }

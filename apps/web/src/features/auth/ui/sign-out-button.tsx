@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Button } from '@orbit/ui';
 
 /**
- * Sign out of Social Square.
+ * Sign out of AHN Social Square.
  *
  * `DELETE /api/v1/auth/session` clears the cookie and revokes the person's
  * refresh tokens, so a copy of the cookie taken earlier stops working too.

@@ -9,7 +9,7 @@ import type { AgentTool } from './types';
  * Each POST carries one JSON-RPC message and gets one JSON response: no
  * session to keep in memory, which is what a serverless function can offer,
  * and no server-initiated requests. Confirmation therefore never relies on the
- * client: an outward tool answers with a link to Social Square, where the
+ * client: an outward tool answers with a link to AHN Social Square, where the
  * person confirms in their own session.
  */
 

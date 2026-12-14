@@ -1,5 +1,5 @@
 /**
- * Rasterise the Social Square icon (app/icon.svg) into every size the site and
+ * Rasterise the AHN Social Square icon (app/icon.svg) into every size the site and
  * the platform portals need, from the one source, so they cannot drift apart:
  * TikTok, Meta and Google all check that the app icon they were given matches
  * the website's favicon.

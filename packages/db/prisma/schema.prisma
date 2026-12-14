@@ -1553,7 +1553,7 @@ enum AgentActionStatus {
   EXPIRED
 }
 
-/// An MCP client registered with Social Square's authorization server.
+/// An MCP client registered with AHN Social Square's authorization server.
 /// Platform-level: a client is software, not a tenant's data, and one client
 /// (Claude, ChatGPT) serves people in many organizations.
 model AgentClient {

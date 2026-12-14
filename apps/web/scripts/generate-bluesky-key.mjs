@@ -1,4 +1,4 @@
-// Generate the ES256 key Social Square signs its Bluesky client assertions
+// Generate the ES256 key AHN Social Square signs its Bluesky client assertions
 // with (D-112), as the one-line JWK that BLUESKY_PRIVATE_KEY expects.
 //
 //   node apps/web/scripts/generate-bluesky-key.mjs

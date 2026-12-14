@@ -101,7 +101,7 @@ export function DisconnectButton({
           <li>Posts already published stay where they are, and keep their analytics.</li>
           <li>
             Anything still scheduled to this account has to be cancelled or rescheduled first — AHN
-            Social Square will say so rather than quietly dropping it.
+            AHN Social Square will say so rather than quietly dropping it.
           </li>
         </ul>
 

@@ -129,7 +129,7 @@ export class LogMailer implements Mailer {
 }
 
 /**
- * `Social Square <socialsquare@ahnmedia.com>` — the name an inbox shows, and
+ * `AHN Social Square <socialsquare@ahnmedia.com>` — the name an inbox shows, and
  * the address (D-129).
  *
  * The name is quoted when it holds anything RFC 5322 would read as syntax, and

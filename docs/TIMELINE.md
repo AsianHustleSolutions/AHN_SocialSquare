@@ -1,4 +1,4 @@
-# Timeline phát triển Social Square (AHN Orbit)
+# Timeline phát triển AHN Social Square (AHN Orbit)
 
 Dựng lại ngày 2026-11-09 từ hai nguồn:
 
@@ -35,7 +35,7 @@ Cách đọc:
 | 19–20/10 | Bình luận Instagram, gia hạn token, Community dạng từng bài |
 | 23/10 | Tin nhắn riêng Facebook/Instagram (D-107) |
 | 26–27/10 | AI tự trả lời tin nhắn (D-108) |
-| 30/10 | Đổi tên thành **Social Square**. **AI agent qua MCP** + Copilot "Squire". Sinh ảnh bằng AI. Trang test cho reviewer TikTok và YouTube |
+| 30/10 | Đổi tên thành **AHN Social Square**. **AI agent qua MCP** + Copilot "Squire". Sinh ảnh bằng AI. Trang test cho reviewer TikTok và YouTube |
 | 31/10 | Hướng dẫn cho người mới, chế độ sandbox của Pinterest |
 | 4/11 | **X (Twitter)** |
 | 5/11 | **Bluesky**, xóa client/brand, mở giới hạn gói. Nộp Meta App Review lúc 14:24 |
@@ -248,7 +248,7 @@ Cách đọc:
 
 ---
 
-## Giai đoạn 5 — Social Square: AI agent và nền tảng mới (29/10 – 6/11)
+## Giai đoạn 5 — AHN Social Square: AI agent và nền tảng mới (29/10 – 6/11)
 
 ### 29/10 — Redis riêng, CI
 
@@ -261,7 +261,7 @@ Cách đọc:
 ### 30/10 — Ngày nhiều việc nhất (16 commit)
 
 - Google trả lời yêu cầu xác minh: phải xin quyền hẹp nhất. → Trang test `/review/youtube` có mã truy cập (`40e6006`).
-- **Đổi tên sản phẩm thành Social Square** (`7a13ac1`). Tên nội bộ `@orbit/*` giữ nguyên.
+- **Đổi tên sản phẩm thành AHN Social Square** (`7a13ac1`). Tên nội bộ `@orbit/*` giữ nguyên.
 - **AI agent qua MCP** hành động thay một người và không bao giờ vượt quyền người đó (D-109; `20e04b9`, `d81a58c`, `228683e`).
   - Copilot được dùng ở gói Free trong giai đoạn dev và test.
   - Chạy migration production.
@@ -270,7 +270,7 @@ Cách đọc:
 - **Sinh ảnh bằng AI** để dùng trong bài (D-110, `2ff26f5`).
 - 16:21 quy tắc mới: **anh tự push, Claude chỉ commit**.
 - TikTok trả hồ sơ vì icon app không khớp favicon:
-  - làm trang chủ công khai và icon Social Square (`b1cb2db`);
+  - làm trang chủ công khai và icon AHN Social Square (`b1cb2db`);
   - trang test `/review/tiktok` có mã truy cập từ trang chủ (`672d618`, `644dcd9`);
   - thêm scope `video.upload` (`e943b29`).
 
@@ -358,9 +358,9 @@ Cách đọc:
 
 ### 11/11
 
-- **Yêu cầu:** đổi website sang domain mới `socialsquare.site`; sửa các trang test và tài liệu theo.
+- **Yêu cầu:** đổi website sang domain mới `ahnsocialsquare.site`; sửa các trang test và tài liệu theo.
 - **Kiểm tra trên production:**
-  - `socialsquare.site` chuyển sang `www.socialsquare.site`, rồi app lại chuyển về `www.anhoi.co`.
+  - `ahnsocialsquare.site` chuyển sang `www.ahnsocialsquare.site`, rồi app lại chuyển về `www.anhoi.co`.
   - Nghĩa là `APP_URL` trên Vercel vẫn là domain cũ, hoặc đã đổi nhưng chưa redeploy.
 - **Đã sửa:**
   - Code không ghi cứng domain: các trang reviewer `/review/tiktok`, `/review/youtube` và mọi redirect URI đều lấy từ `APP_URL`.
@@ -383,7 +383,7 @@ Cách đọc:
   - Kiểm tra: typecheck, lint, 1684 unit test đều đạt. Chưa chạy được với bucket thật, vì bucket chưa tạo.
   - Các bước chuyển: OWNER-TODO §0b. **Push code trước rồi mới đổi biến**, nếu không worker cũ sẽ không khởi động được.
 - **Lỗi:** đăng TikTok báo "The platform rejected this post".
-  - Không đọc được log production: connector Social Square mất kết nối, Railway CLI không trả kết quả.
+  - Không đọc được log production: connector AHN Social Square mất kết nối, Railway CLI không trả kết quả.
   - Tìm ra bằng cách so sánh request: trang review (chạy được) gửi `brand_content_toggle` và `brand_organic_toggle`, sản phẩm thì không. Tài liệu TikTok ghi `brand_content_toggle` là **bắt buộc** khi Direct Post, nên TikTok trả `invalid_param`.
   - **Đã sửa** (D-119):
     - luôn gửi hai trường này, mặc định `false`;
@@ -407,16 +407,16 @@ Cách đọc:
   - **Đã sửa** (bổ sung D-119): chia chunk 10.000.000 byte theo đúng ví dụ của TikTok; file dưới 20 MB gửi nguyên; chunk cuối 10–20 MB. Worker giờ giữ tối đa khoảng 20 MB trong RAM thay vì tới 128 MB. Thêm mã `invalid_params`.
   - Kiểm tra: typecheck, lint, 1708 unit test đều đạt.
   - **Commit chỉ đổi `packages/`, nên Railway sẽ không tự deploy worker.** Sau khi push phải bấm Deploy Latest Commit.
-- **Domain đã chuyển:** `APP_URL` trên production giờ là `www.socialsquare.site`; `www.anhoi.co` tự chuyển sang domain mới.
+- **Domain đã chuyển:** `APP_URL` trên production giờ là `www.ahnsocialsquare.site`; `www.anhoi.co` tự chuyển sang domain mới.
 - **Trang test TikTok** báo lỗi `redirect_uri` khi kết nối.
-  - Code dựng đúng `https://www.socialsquare.site/review/tiktok/callback`, nhưng URI này **chưa đăng ký** trong TikTok Developer Portal.
+  - Code dựng đúng `https://www.ahnsocialsquare.site/review/tiktok/callback`, nhưng URI này **chưa đăng ký** trong TikTok Developer Portal.
   - `client_key` bắt đầu bằng `sbaw`, tức là app **Sandbox**, nên phải thêm URI ở phần Sandbox.
   - Không cần sửa code. Việc của anh: OWNER-TODO §0, bước 1.
 - Soát lại bản ghi chú nộp TikTok:
   - thiếu giải thích scope `video.upload`, dù trang test có xin và có bước "Send to my TikTok inbox";
   - đã thêm, sửa tên nút cho đúng ("Disconnect and revoke access") và rút gọn còn 979 ký tự kể cả mã truy cập;
   - lưu ở TIKTOK-REVIEW.md, mã truy cập để dạng placeholder.
-- Soạn lý do nộp lại TikTok (dưới 120 ký tự): "Moved to socialsquare.site, icon matches the site favicon, and a test page lets reviewers try every requested scope."
+- Soạn lý do nộp lại TikTok (dưới 120 ký tự): "Moved to ahnsocialsquare.site, icon matches the site favicon, and a test page lets reviewers try every requested scope."
 - **YouTube bị ngắt kết nối:** không đọc được log worker (không có quyền vào Railway; Vercel chỉ giữ log 1 giờ), nên tìm nguyên nhân trong code (D-120).
   - Từ D-114, kênh chỉ bị coi là hỏng khi Google từ chối chính refresh token (`invalid_grant`).
   - **Nguyên nhân 1, đã sửa:** trang test `/review/youtube` dùng chung OAuth client với sản phẩm, và nút Disconnect của nó **thu hồi token ở Google**. Google thu hồi cả quyền của tài khoản đó với app, nên kênh cùng tài khoản Google trong sản phẩm chết theo. Giờ Disconnect chỉ bỏ phiên, giống sản phẩm.
@@ -435,7 +435,7 @@ Cách đọc:
 ### 12/11
 
 - **YouTube lại mất kết nối.** Không đọc được nguyên nhân thật: trình duyệt mất kết nối trước khi tôi đọc được trang Accounts, log worker ở Railway không truy cập được, và Vercel chỉ giữ log 1 giờ.
-  - Tra tài liệu Google và cách Buffer/Hootsuite xử lý: Google chỉ hủy refresh token khi app ở chế độ Testing (7 ngày), người dùng thu hồi quyền, token 6 tháng không dùng, vượt 100 token cho mỗi tài khoản, hoặc do chính sách phiên đăng nhập của Workspace. Các nền tảng khác không giữ được token đã bị hủy; họ cho người dùng tự bấm Refresh/Reconnect. Phía kỹ thuật, Social Square đã làm như họ.
+  - Tra tài liệu Google và cách Buffer/Hootsuite xử lý: Google chỉ hủy refresh token khi app ở chế độ Testing (7 ngày), người dùng thu hồi quyền, token 6 tháng không dùng, vượt 100 token cho mỗi tài khoản, hoặc do chính sách phiên đăng nhập của Workspace. Các nền tảng khác không giữ được token đã bị hủy; họ cho người dùng tự bấm Refresh/Reconnect. Phía kỹ thuật, AHN Social Square đã làm như họ.
   - **Đã cải thiện:** trang Accounts giờ hiện, dưới dòng lỗi của tài khoản cần kết nối lại, ai đã đánh dấu, lúc nào và bản build worker nào (lấy từ audit log, chỉ hiện cho Owner/Admin).
     - Nếu là worker không ghi build, tức worker cũ (trước 6/11) vẫn đang chạy, trang sẽ nói rõ.
     - Nếu kênh YouTube rớt đúng khoảng 7 ngày sau khi kết nối, trang chỉ thẳng ra nguyên nhân: app Google còn ở chế độ Testing.
@@ -575,7 +575,7 @@ Cách đọc:
   - **Vai trò:** nhận cả `CONTENT_ADMINISTRATOR` (tên trong danh sách vai trò của LinkedIn) bên cạnh `CONTENT_ADMIN`. Một người có hai vai trò trên cùng page thì page chỉ hiện một lần.
   - **Kiểm tra sức khỏe kết nối:** đọc vai trò qua `organizationAcls` thay vì đọc chi tiết page, vì đọc chi tiết page đòi quyền ADMINISTRATOR, nên content admin bị báo lỗi oan. Trước đây còn gửi URN đã encode vào đường dẫn, trong khi LinkedIn nhận id số.
   - **Lỗi bị che:** khi nền tảng từ chối, callback ghi log là "cancelled" mà không kèm `error_description`, rồi đưa về trang chủ, nơi không hiện gì. Giờ log có lý do của nền tảng. Người dùng được đưa về trang connect với thông báo cố định: đã huỷ, bị nền tảng từ chối (có hướng dẫn riêng cho LinkedIn), hoặc đăng nhập được nhưng không đọc được page. Áp dụng cho mọi nền tảng.
-  - Việc của anh: ở *Auth* trong LinkedIn developer portal, redirect URL phải đúng `https://www.socialsquare.site/api/v1/social/oauth/linkedin/callback`, và phần OAuth 2.0 scopes phải có đủ ba scope trên. OWNER-TODO đã cập nhật, kèm giới hạn của Development tier (100 call mỗi người, 500 call mỗi app mỗi ngày; không có BATCH_GET; 12 tháng để lên Standard).
+  - Việc của anh: ở *Auth* trong LinkedIn developer portal, redirect URL phải đúng `https://www.ahnsocialsquare.site/api/v1/social/oauth/linkedin/callback`, và phần OAuth 2.0 scopes phải có đủ ba scope trên. OWNER-TODO đã cập nhật, kèm giới hạn của Development tier (100 call mỗi người, 500 call mỗi app mỗi ngày; không có BATCH_GET; 12 tháng để lên Standard).
   - Kiểm tra: typecheck, lint, 1866 unit test đạt (6 test mới).
 
 ### 23/11
@@ -605,7 +605,7 @@ Cách đọc:
   - **Đăng lỗi có lý do cụ thể:** thông báo lấy câu báo lỗi của lần đăng cuối (như trong thẻ Attempts), không chỉ câu chung theo mã lỗi.
   - **Slack theo từng organization:** Settings → **Notifications** (chỉ Owner/Admin). Dán URL Incoming Webhook của Slack; hệ thống gửi thử một tin trước khi lưu. Chọn loại tin muốn gửi: bài đã đăng, đăng lỗi, không xác định được kết quả, lịch bị hủy, bị gỡ khỏi lịch, tài khoản cần kết nối lại. URL được mã hóa, không bao giờ hiện lại (chỉ hiện 4 ký tự cuối), và chỉ chấp nhận `https://hooks.slack.com/services/…`. Tiêu đề bài được escape nên một bài tên `<!channel>` không ping cả kênh. Nếu Slack từ chối hẳn webhook (bị xóa, kênh archive), hệ thống ngừng gửi và trang Notifications báo lý do.
   - Gửi qua queue `slack` riêng, mỗi lần một tin (Slack cho khoảng 1 tin/giây mỗi webhook), tự retry khi Slack lỗi hay bị rate limit. Lưu trong `Organization.settings`, **không cần migration**.
-  - **Email:** người gửi mặc định là `Social Square <socialsquare@ahnmedia.com>`. Ba loại mới cũng được gửi email, nhưng chỉ tới tác giả, người được giao và người đã lên lịch bài, không gửi cho mọi người có quyền. Email vẫn chỉ bật khi có `RESEND_API_KEY`.
+  - **Email:** người gửi mặc định là `AHN Social Square <socialsquare@ahnmedia.com>`. Ba loại mới cũng được gửi email, nhưng chỉ tới tác giả, người được giao và người đã lên lịch bài, không gửi cho mọi người có quyền. Email vẫn chỉ bật khi có `RESEND_API_KEY`.
   - **Việc của anh** (OWNER-TODO, mục "Bật email và Slack"): verify domain `ahnmedia.com` trong Resend; đặt `RESEND_API_KEY` và `EMAIL_FROM=socialsquare@ahnmedia.com` trên cả Railway và Vercel; tạo Slack app có Incoming Webhook rồi dán URL vào Settings → Notifications.
   - Kiểm tra: typecheck, lint, 1941 unit test đạt (54 test mới). Chưa chạy được test tích hợp (Docker không chạy; có thêm 1 test tích hợp cho người nhận). Chưa gửi tin Slack thật, chưa xem trang Settings → Notifications.
 
@@ -618,7 +618,7 @@ Cách đọc:
   - **Việc của anh:** vào Settings → Accounts, kết nối lại tài khoản Instagram đó, rồi bấm Retry cho bài.
   - Kiểm tra: typecheck, lint, 1950 unit test đạt (9 test mới; 2 test Instagram đã chạy thử với code cũ và fail đúng như mong đợi). Chưa xem giao diện thẻ Attempts.
 
-- **Thông báo ghi kèm tên nền tảng (bổ sung D-129).** Anh báo thông báo chỉ ghi tên tài khoản mà không ghi nền tảng, kể cả thông báo chuyển về ClickUp. Social Square không gửi thẳng vào ClickUp, nên tin trong ClickUp đi qua email hoặc Slack. Hai kênh này dùng chung một đoạn chữ, nên sửa một chỗ là đủ cho cả hai.
+- **Thông báo ghi kèm tên nền tảng (bổ sung D-129).** Anh báo thông báo chỉ ghi tên tài khoản mà không ghi nền tảng, kể cả thông báo chuyển về ClickUp. AHN Social Square không gửi thẳng vào ClickUp, nên tin trong ClickUp đi qua email hoặc Slack. Hai kênh này dùng chung một đoạn chữ, nên sửa một chỗ là đủ cho cả hai.
   - Mọi thông báo có nhắc tài khoản giờ ghi nền tảng trước: "Black Friday sale did not publish to **Instagram (AHN Media)**". Áp dụng cho đăng lỗi, không xác định được kết quả, tài khoản cần kết nối lại hoặc đã kết nối lại, tin nhắn mới, khách cần người trả lời, và danh sách link khi bài đã đăng (cả trên Slack). Áp dụng cho in-app, tiêu đề email và Slack.
   - Lý do đăng lỗi trong thông báo giờ dùng nguyên văn lời của nền tảng nếu có (ví dụ "Error validating access token: The session has been invalidated…"), không lặp lại câu chung chung.
   - Thông báo đã ghi trước khi deploy vẫn giữ chữ cũ.
@@ -629,7 +629,8 @@ Cách đọc:
 ### 14/12
 
 - **Đổi tên hiển thị thành "AHN Social Square" và bổ sung ở trang chính sách, điều khoản (yêu cầu gửi lại Meta App Review).** Reviewer yêu cầu: tên app và icon phải hiện trên website, favicon, và đầu trang Privacy Policy, Terms of Service; tiêu đề hai trang phải là "AHN Social Square Privacy Policy" và "AHN Social Square Terms of Service"; và hai văn bản phải nêu rõ "chúng tôi/chúng ta" là ai.
-  - **Tên hiển thị:** mọi chuỗi người dùng thấy (tiêu đề trang, nội dung UI, email gửi đi, Slack, thông báo lỗi, trang review) đổi từ "Social Square" thành "AHN Social Square". Tên gói `@orbit/*`, biến môi trường, cookie và khóa Redis giữ nguyên. Chú thích code và tài liệu trong `docs/` chưa đổi.
+  - **Tên hiển thị:** mọi chuỗi người dùng thấy (tiêu đề trang, nội dung UI, email gửi đi, Slack, thông báo lỗi, trang review) đổi từ "AHN Social Square" thành "AHN Social Square". Tên gói `@orbit/*`, biến môi trường, cookie và khóa Redis giữ nguyên. Chú thích code và tài liệu trong `docs/` chưa đổi.
+  - **Domain:** chuyển sang `ahnsocialsquare.site` (thay `socialsquare.site`) trong code, cấu hình MCP, tài liệu và các văn bản gửi reviewer. Anh cần đổi URL redirect ở từng portal (Meta, TikTok, Google, LinkedIn, Pinterest, X, Bluesky) và biến `APP_URL` trên Vercel/Railway.
   - **Trang chính sách và điều khoản:** tiêu đề trang và h1 đều có tên đầy đủ. Đầu trang có icon app (`brand/social-square-icon-512.png`, cùng nguồn với favicon). Phần mở đầu định nghĩa "AHN Social Square", "chúng tôi", "chúng ta" là AHN Group, đơn vị vận hành.
   - **Kiểm tra:** typecheck web đạt; 165 test notifications, validation và Bluesky đạt. Chưa xem trực quan trang chính sách và điều khoản trên trình duyệt.
   - **Việc của anh:** deploy, mở `/privacy-policy` và `/terms-of-service` để xem icon và tiêu đề, rồi nộp lại cho Meta và các nền tảng khác (đổi tên app ở các portal cũng cần làm).
@@ -661,7 +662,7 @@ Cách đọc:
 | 21/10 | Railway hết trial → chuyển tài khoản Railway mới |
 | 29/10 | Redis chuyển sang Railway |
 | 9/11 | Còn 3 project Railway cùng deploy → nên giữ 1 |
-| 11/11 | Domain mới `www.socialsquare.site` (thay `www.anhoi.co`) |
+| 11/11 | Domain mới `www.ahnsocialsquare.site` (thay `www.anhoi.co`) |
 | 11/11 | Code sẵn sàng chuyển media từ AWS S3 sang Railway Bucket (D-118), chờ tạo bucket |
 
 ---

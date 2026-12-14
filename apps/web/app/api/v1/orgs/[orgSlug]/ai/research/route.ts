@@ -15,7 +15,7 @@ type Params = { orgSlug: string };
  *
  * Grounded in Google Search; the sources are the ones the search returned,
  * and an answer with none is refused rather than returned. Only the question
- * leaves Social Square — never a client's posts, messages or documents. What
+ * leaves AHN Social Square — never a client's posts, messages or documents. What
  * comes back is web content: a suggestion to read, not a fact to publish.
  */
 export const POST = withAuth<Params>(

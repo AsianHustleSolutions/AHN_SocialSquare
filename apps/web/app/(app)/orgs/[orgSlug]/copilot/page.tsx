@@ -18,7 +18,7 @@ interface PageProps {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The in-app Copilot (D-109 phase 5): Social Square, by chat. */
+/** The in-app Copilot (D-109 phase 5): AHN Social Square, by chat. */
 export default async function CopilotPage({ params, searchParams }: PageProps) {
   const { orgSlug } = await params;
   const { ctx, organization } = await requirePageContext(orgSlug);

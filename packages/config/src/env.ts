@@ -366,7 +366,7 @@ export const serverEnvSchema = z.object({
   /**
    * ── Bluesky (SRS §7, D-112) ──────────────────────────────────────────────
    *
-   * Social Square's ES256 private key, as a one-line JWK with a `kid`
+   * AHN Social Square's ES256 private key, as a one-line JWK with a `kid`
    * (`node apps/web/scripts/generate-bluesky-key.mjs`). There is no app to
    * register: atproto identifies the client by the metadata document at
    * `${APP_URL}/oauth/bluesky/client-metadata.json`, and the public half of
@@ -430,7 +430,7 @@ export const serverEnvSchema = z.object({
 
   /**
    * Opens `/review/tiktok`, the page TikTok's app reviewers use to test Login
-   * Kit and the Content Posting API without a Social Square account. Unset,
+   * Kit and the Content Posting API without a AHN Social Square account. Unset,
    * the page does not exist. At least 16 characters. Remove after the audit.
    */
   TIKTOK_REVIEW_ACCESS_CODE: z

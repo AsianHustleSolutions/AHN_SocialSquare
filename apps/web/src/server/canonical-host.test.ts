@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalRedirect } from './canonical-host';
 
-const APP_URL = 'https://www.socialsquare.site';
+const APP_URL = 'https://www.ahnsocialsquare.site';
 
 const redirect = (href: string, overrides: Partial<Parameters<typeof canonicalRedirect>[0]> = {}) =>
   canonicalRedirect({
@@ -16,7 +16,7 @@ describe('canonicalRedirect', () => {
   /** The cookies an OAuth callback needs only exist on the host that set them. */
   it('moves a page on another host to the canonical one, keeping path and query', () => {
     expect(redirect('https://ahn-orbit-web.vercel.app/orgs/acme/settings/accounts?x=1')).toBe(
-      'https://www.socialsquare.site/orgs/acme/settings/accounts?x=1',
+      'https://www.ahnsocialsquare.site/orgs/acme/settings/accounts?x=1',
     );
   });
 
@@ -26,12 +26,12 @@ describe('canonicalRedirect', () => {
    */
   it('moves a page on the previous domain to the current one', () => {
     expect(redirect('https://www.anhoi.co/review/tiktok')).toBe(
-      'https://www.socialsquare.site/review/tiktok',
+      'https://www.ahnsocialsquare.site/review/tiktok',
     );
   });
 
   it('leaves the canonical host alone', () => {
-    expect(redirect('https://www.socialsquare.site/orgs/acme')).toBeNull();
+    expect(redirect('https://www.ahnsocialsquare.site/orgs/acme')).toBeNull();
   });
 
   /** A webhook or MCP client would be broken by a redirect, not steered. */

@@ -70,7 +70,7 @@ import {
  *
  * OAuth through bsky.social, the authorization server for every account
  * Bluesky hosts: a pushed authorization request, then the consent screen,
- * then a token exchange — each POST authenticated as Social Square with a
+ * then a token exchange — each POST authenticated as AHN Social Square with a
  * signed assertion (`private_key_jwt`) and carrying a DPoP proof. The account
  * the token names is then checked independently (`identity.ts`) before it is
  * trusted. Accounts on a self-hosted PDS with their own authorization server
@@ -103,7 +103,7 @@ const POST_COLLECTION = 'app.bsky.feed.post';
 export interface BlueskyProviderOptions {
   /** The client metadata URL — which is the client id. */
   clientId: string;
-  /** Social Square's ES256 private key, published (public half) at jwks_uri. */
+  /** AHN Social Square's ES256 private key, published (public half) at jwks_uri. */
   privateKeyJwk: PrivateEcJwk;
   authorizationServer?: string | undefined;
   appView?: string | undefined;

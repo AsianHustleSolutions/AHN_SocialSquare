@@ -10,7 +10,7 @@ import { defineCapabilities, type PlatformCapabilities } from '../capabilities.j
  *   • **The API is free.** No app review, no paid tier, no per-request price.
  *   • **OAuth is the strictest in the product**: pushed authorization requests,
  *     PKCE, DPoP-bound tokens with server nonces, and `private_key_jwt` client
- *     authentication with a key Social Square publishes.
+ *     authentication with a key AHN Social Square publishes.
  *   • **A post's text carries its own markup** as byte ranges ("facets"):
  *     a link or a hashtag is only a link or a hashtag if the post says where
  *     it is, in UTF-8 bytes.
@@ -119,7 +119,7 @@ export function blueskyCapabilities(apiVersion: string): PlatformCapabilities {
     publishing: {
       idempotencyKey: false,
       /**
-       * Strongly: the record key is chosen by Social Square and recorded
+       * Strongly: the record key is chosen by AHN Social Square and recorded
        * before the write, so "did it go out?" is one lookup by key.
        */
       reconcilable: true,
@@ -142,7 +142,7 @@ export function blueskyCapabilities(apiVersion: string): PlatformCapabilities {
 }
 
 /**
- * The client metadata document atproto fetches to learn who Social Square is.
+ * The client metadata document atproto fetches to learn who AHN Social Square is.
  *
  * Its URL *is* the client id, so the document is built from the same values
  * the adapter uses — one source, or the authorization server sees a client

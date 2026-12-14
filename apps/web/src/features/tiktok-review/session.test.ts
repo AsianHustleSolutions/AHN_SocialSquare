@@ -17,7 +17,7 @@ const { issueState, stateIsValid } = await import('../google-review/session');
 
 /**
  * The gates on the public TikTok review page. It posts to a TikTok account
- * with no Social Square login, so these are the whole of its protection.
+ * with no AHN Social Square login, so these are the whole of its protection.
  */
 describe('tiktok review session', () => {
   it('is open only with the configured access code', () => {

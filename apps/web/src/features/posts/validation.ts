@@ -252,7 +252,7 @@ export async function validatePost(ctx: TenantContext, postId: string): Promise<
     }
 
     /**
-     * The settings a platform will not publish without, which Social Square
+     * The settings a platform will not publish without, which AHN Social Square
      * never chooses on a client's behalf: TikTok's "Who can see this" and its
      * disclosure, YouTube's made-for-kids, Pinterest's board and video cover.
      *

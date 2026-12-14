@@ -19,7 +19,7 @@ import type { NotificationEvent, NotificationType } from './types.js';
  * and it carries only agency-audience events — nothing written for a client
  * ever reaches it.
  *
- * Per organization rather than one platform-wide channel because Social Square
+ * Per organization rather than one platform-wide channel because AHN Social Square
  * serves more than one agency: a single channel would put every tenant's post
  * titles in front of whoever reads it.
  *
@@ -381,7 +381,7 @@ export async function sendSlackMessage(
 
 export interface SlackNotice {
   event: NotificationEvent;
-  /** A link into Social Square for the thing this is about. Absolute. */
+  /** A link into AHN Social Square for the thing this is about. Absolute. */
   url: string;
   organizationName: string;
   workspaceName?: string | null | undefined;

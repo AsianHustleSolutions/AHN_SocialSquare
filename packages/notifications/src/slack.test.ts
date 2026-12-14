@@ -162,7 +162,7 @@ describe('sealing', () => {
 
 describe('rendering', () => {
   const base = {
-    url: 'https://www.socialsquare.site/orgs/ahn/posts/1',
+    url: 'https://www.ahnsocialsquare.site/orgs/ahn/posts/1',
     organizationName: 'AHN Media',
     workspaceName: 'Acme',
     brandName: 'Acme Bakery',

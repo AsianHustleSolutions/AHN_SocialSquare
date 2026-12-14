@@ -20,7 +20,7 @@ export function mailer(): Mailer {
   const env = serverEnv();
 
   if (env.RESEND_API_KEY) {
-    // `Social Square <socialsquare@ahnmedia.com>` by default (D-129). The
+    // `AHN Social Square <socialsquare@ahnmedia.com>` by default (D-129). The
     // address must be on a domain verified in Resend, or every send is refused.
     const from = formatSender(env.EMAIL_FROM_NAME, env.EMAIL_FROM);
     cached = new ResendMailer({ apiKey: env.RESEND_API_KEY, from });

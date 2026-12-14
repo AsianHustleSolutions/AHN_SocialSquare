@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * Who Social Square is, to Bluesky (D-112).
+ * Who AHN Social Square is, to Bluesky (D-112).
  *
  * atproto has no developer portal: a client is identified by the URL of this
  * document, which every authorization server fetches before it will deal with

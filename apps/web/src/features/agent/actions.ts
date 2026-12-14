@@ -22,10 +22,10 @@ import type { ActionRequest, PreparedAction } from './types';
  * Outward actions, prepared by an agent and confirmed by a person (D-109 §5).
  *
  * The agent never executes one. It stores the exact route call and a summary
- * the server wrote from it; the person reads that summary in Social Square and
+ * the server wrote from it; the person reads that summary in AHN Social Square and
  * confirms, and only then does the call run — once, as written, with the
  * person's rights checked again at that moment. The confirmation is a click in
- * Social Square under the person's own session, which no model can make.
+ * AHN Social Square under the person's own session, which no model can make.
  */
 
 const TTL_MS = 15 * 60_000;

@@ -2,10 +2,10 @@
 
 Cùng mô hình với `/review/youtube` (docs/GOOGLE-VERIFICATION.md): reviewer của
 TikTok test Login Kit + Content Posting API (Direct Post) mà không cần tài khoản
-Social Square.
+AHN Social Square.
 
 - Chỉ mở khi có `TIKTOK_REVIEW_ACCESS_CODE` (≥ 16 ký tự) và app TikTok đã cấu hình.
-- **Lối vào là trang chủ**: mục *For TikTok app reviewers* (`https://www.socialsquare.site/#tiktok-review`,
+- **Lối vào là trang chủ**: mục *For TikTok app reviewers* (`https://www.ahnsocialsquare.site/#tiktok-review`,
   có link "TikTok review" trên header) có hướng dẫn 3 bước và ô nhập mã. Nhập đúng →
   cookie mở khoá có chữ ký, 30 phút → chuyển tới `/review/tiktok`. Vào thẳng
   `/review/tiktok` khi chưa nhập mã sẽ bị đưa về mục đó. Sai mã quá 10 lần / 10 phút
@@ -28,17 +28,17 @@ Code: `apps/web/app/review/tiktok/`, `apps/web/src/features/tiktok-review/`.
 ## Việc anh làm
 
 1. **TikTok Developer Portal → Login Kit → Redirect URI**: thêm
-   `https://www.socialsquare.site/review/tiktok/callback` (giữ URI cũ của sản phẩm).
+   `https://www.ahnsocialsquare.site/review/tiktok/callback` (giữ URI cũ của sản phẩm).
 2. **Vercel → Environment Variables (Production)**: `TIKTOK_REVIEW_ACCESS_CODE` =
    chuỗi ngẫu nhiên ≥ 16 ký tự (ví dụ `openssl rand -base64 24`). Redeploy.
-3. Tự chạy thử từ trang chủ `https://www.socialsquare.site/#tiktok-review` bằng một tài khoản TikTok.
+3. Tự chạy thử từ trang chủ `https://www.ahnsocialsquare.site/#tiktok-review` bằng một tài khoản TikTok.
    Khi app chưa được audit, TikTok chỉ cho đăng **“Only me”** (SELF_ONLY).
 4. Quay video demo (dưới), rồi dán **review notes** (dưới) khi nộp.
 5. Gỡ `TIKTOK_REVIEW_ACCESS_CODE` sau khi được duyệt — không có biến này trang trả 404.
 
 ## Kịch bản video (2–3 phút, quay toàn màn hình, thấy thanh địa chỉ)
 
-1. `https://www.socialsquare.site` — trang chủ Social Square.
+1. `https://www.ahnsocialsquare.site` — trang chủ AHN Social Square.
 2. Kéo tới mục *For TikTok app reviewers* → nhập mã → **Open the TikTok test page** →
    **Continue with TikTok** → màn hình authorize của
    TikTok, dừng 3 giây ở danh sách quyền → **Authorize**.
@@ -53,8 +53,8 @@ Code: `apps/web/app/review/tiktok/`, `apps/web/src/features/tiktok-review/`.
 
 ## Review notes (tiếng Anh — điền mã)
 
-> Test without a Social Square account: open https://www.socialsquare.site and go to the
-> "For TikTok app reviewers" section (or https://www.socialsquare.site/#tiktok-review).
+> Test without a AHN Social Square account: open https://www.ahnsocialsquare.site and go to the
+> "For TikTok app reviewers" section (or https://www.ahnsocialsquare.site/#tiktok-review).
 > Access code: **[TIKTOK_REVIEW_ACCESS_CODE]**
 > 1. Enter the code and click "Open the TikTok test page", then "Continue with TikTok"
 >    and authorize with any TikTok account.
@@ -71,19 +71,19 @@ Code: `apps/web/app/review/tiktok/`, `apps/web/src/features/tiktok-review/`.
 Bản anh soạn lúc đầu thiếu `video.upload`. Trang test có xin scope này, và
 TikTok duyệt từng scope, nên scope nào không được giải thích dễ bị trả về.
 
-> Social Square is a social media management platform where businesses and agencies manage TikTok alongside their other accounts.
+> AHN Social Square is a social media management platform where businesses and agencies manage TikTok alongside their other accounts.
 > - Login Kit signs the user in securely; user.info.basic and user.info.profile show which account is connected (avatar, name, username).
-> - video.publish: Social Square reads the creator's privacy and interaction options, the user picks them (no defaults), can disclose commercial content, agrees to the Music Usage Confirmation and confirms.
+> - video.publish: AHN Social Square reads the creator's privacy and interaction options, the user picks them (no defaults), can disclose commercial content, agrees to the Music Usage Confirmation and confirms.
 > - video.upload: sends a video to the creator's TikTok inbox to finish and post in the TikTok app.
 > - video.list: recent videos and views, for reporting.
 >
 > How to test (no account needed):
-> 1. Open https://www.socialsquare.site/#tiktok-review
+> 1. Open https://www.ahnsocialsquare.site/#tiktok-review
 > 2. Enter access code [TIKTOK_REVIEW_ACCESS_CODE] and click "Open the TikTok test page"
 > 3. Click "Continue with TikTok" and authorize
 > 4. Post a short MP4 under 4 MB as "Only me", click "Send to my TikTok inbox", view recent videos, then "Disconnect and revoke access"
 
-**Trước khi nộp:** đăng ký `https://www.socialsquare.site/review/tiktok/callback`
+**Trước khi nộp:** đăng ký `https://www.ahnsocialsquare.site/review/tiktok/callback`
 trong Login Kit (cả Sandbox lẫn Production). Thiếu bước này thì người duyệt sẽ
 gặp đúng lỗi `redirect_uri` như hôm 11/11.
 

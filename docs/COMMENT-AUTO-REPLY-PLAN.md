@@ -64,7 +64,7 @@ D-067."* Tính năng này **đảo ngược một quyết định đã ghi**, n�
 - **Facebook Page và Instagram professional.** Đây là hai nền tảng duy nhất có `readComments` và
   `reply`. X, YouTube, TikTok, LinkedIn, Threads, Bluesky và Pinterest chưa đọc comment, nên comment
   ở đó chưa vào inbox.
-- **Chỉ bài đăng qua Social Square**, vì `SocialComment.postVariantId` là bắt buộc. Bài đăng thẳng
+- **Chỉ bài đăng qua AHN Social Square**, vì `SocialComment.postVariantId` là bắt buộc. Bài đăng thẳng
   trên nền tảng không được đọc.
 - **Chỉ comment top-level, chỉ một reply mỗi comment.** Người comment hỏi tiếp thì chuyển cho người.
 - **Chỉ văn bản.** Comment chỉ có ảnh hoặc sticker về `message` rỗng, nên chuyển cho người. Với bài
@@ -243,7 +243,7 @@ Comment là công khai, nên sai ở đây nặng hơn tin nhắn riêng: reply 
 | Reply vui vẻ dưới bài khủng hoảng | Khen và tin buồn có thể dùng chung từ | `sensitive`, và cầu dao bên dưới |
 | Bot spam đốt credit | Không lưu định danh người comment, nên không chặn theo người được | Trần theo bài và brand, chặn nội dung trùng, tối đa 1 reply cho mỗi `authorName` trên một bài |
 | Meta coi là lạm dụng | Không có hạn mức công bố, chỉ có lỗi 368, 613, 80001 | Tự đặt trần. Gặp các lỗi này thì dừng AI trên tài khoản, không thử lại |
-| Reply sai đã lên công khai | Hiện không có cách gỡ từ Social Square | Thêm `deleteComment` và nút xóa, bắt buộc trước Phase 3 |
+| Reply sai đã lên công khai | Hiện không có cách gỡ từ AHN Social Square | Thêm `deleteComment` và nút xóa, bắt buộc trước Phase 3 |
 | Vượt quyền qua chat hoặc MCP | Yêu cầu bảo mật của dự án | §8.2 |
 
 **Cầu dao.** Một bài có từ 5 comment `NEGATIVE` hoặc `SENSITIVE` trong 1 giờ thì AI tự dừng trên bài

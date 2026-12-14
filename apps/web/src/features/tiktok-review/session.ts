@@ -7,7 +7,7 @@ import { CredentialCipher } from '@orbit/providers';
  * `/review/youtube` (`features/google-review/session.ts`).
  *
  * TikTok's reviewers must exercise Login Kit and the Content Posting API —
- * authorize, see the creator's options, post a video — without a Social Square
+ * authorize, see the creator's options, post a video — without a AHN Social Square
  * account. Built so it cannot be anything more:
  *
  * - **Off unless `TIKTOK_REVIEW_ACCESS_CODE` is set**, and behind that code,

@@ -14,7 +14,7 @@ import { platformDb, withTenant } from '@orbit/db';
 import { logger } from '@orbit/observability';
 
 /**
- * Social Square's OAuth 2.1 authorization server, for MCP clients (D-109 §6).
+ * AHN Social Square's OAuth 2.1 authorization server, for MCP clients (D-109 §6).
  *
  * Authorization code with PKCE (S256 only), refresh tokens that rotate on every
  * use, and dynamic client registration. Tokens are opaque random strings; the
@@ -508,7 +508,7 @@ export async function revokeByToken(token: string): Promise<void> {
   if (row) await revokeGrantUnchecked(row.organizationId, row.grantId, 'revoked by the client');
 }
 
-// ── Managing grants in Social Square ───────────────────────────────────────────
+// ── Managing grants in AHN Social Square ───────────────────────────────────────────
 
 function personOf(ctx: TenantContext) {
   if (!isUserPrincipal(ctx.principal) || ctx.principal.delegation) throw new NotFoundError('Grant');

@@ -14,10 +14,10 @@ của từng quyền.
 
 1. **Domain mới đã đăng ký ở Meta** (OWNER-TODO §0): App Domains, Site URL,
    Privacy/Terms/Data Deletion URL, và Valid OAuth Redirect URI
-   `https://www.socialsquare.site/api/v1/social/oauth/facebook/callback`.
+   `https://www.ahnsocialsquare.site/api/v1/social/oauth/facebook/callback`.
    Thiếu thì cả anh lẫn người duyệt đều không đăng nhập Facebook được.
-2. **Firebase → Authorized domains** có `www.socialsquare.site`. Thiếu thì người
-   duyệt không đăng nhập được Social Square.
+2. **Firebase → Authorized domains** có `www.ahnsocialsquare.site`. Thiếu thì người
+   duyệt không đăng nhập được AHN Social Square.
 3. **Tài khoản cho người duyệt:** một Gmail riêng, tắt xác minh 2 bước, là Owner
    của một **tổ chức demo riêng** có sẵn client và brand. Không mời vào tổ chức
    thật.
@@ -32,29 +32,29 @@ của từng quyền.
 
 ### Chuẩn bị riêng
 
-1. **Một ngày trước:** đăng 1 bài lên Page thử nghiệm **qua Social Square**.
-   Social Square chỉ đọc bình luận trên bài do chính nó đăng.
+1. **Một ngày trước:** đăng 1 bài lên Page thử nghiệm **qua AHN Social Square**.
+   AHN Social Square chỉ đọc bình luận trên bài do chính nó đăng.
 2. **Một người thật khác** (đồng nghiệp, tài khoản thật — Meta cấm tài khoản giả)
    bình luận vào bài đó. Tốt nhất là ngay lúc quay.
 3. **Để màn hình cấp quyền hiện lại đầy đủ:**
-   - Social Square → Accounts → **Disconnect** Page đó (không được còn bài đang
+   - AHN Social Square → Accounts → **Disconnect** Page đó (không được còn bài đang
      lên lịch trên Page, nếu không hệ thống sẽ từ chối ngắt).
-   - Facebook → Settings → **Business integrations** → gỡ Social Square.
+   - Facebook → Settings → **Business integrations** → gỡ AHN Social Square.
    - Bài cũ vẫn giữ liên kết với Page sau khi kết nối lại (D-117).
-4. Trong profile Chrome dùng để quay: **đăng nhập Social Square trước, đăng xuất
+4. Trong profile Chrome dùng để quay: **đăng nhập AHN Social Square trước, đăng xuất
    Facebook.**
 
 ### Kịch bản (2–3 phút)
 
 | # | Thao tác | Chú thích chèn vào video |
 |---|---|---|
-| 1 | Dashboard Social Square | *Social Square: agencies manage social media for their client brands.* |
+| 1 | Dashboard AHN Social Square | *AHN Social Square: agencies manage social media for their client brands.* |
 | 2 | **Clients** → brand → nút **Facebook** → **Continue with Facebook** | *The agency connects the client's Facebook Page.* |
 | 3 | Trang đăng nhập Facebook: email, mật khẩu (hiện dấu chấm), **Log in** | *The Page admin logs in with Facebook.* |
-| 4 | Màn hình Login for Business: **chọn đúng Page của client**, dừng lại cho rõ | *The user chooses which Pages Social Square may access.* |
+| 4 | Màn hình Login for Business: **chọn đúng Page của client**, dừng lại cho rõ | *The user chooses which Pages AHN Social Square may access.* |
 | 5 | Màn hình quyền: dừng 3–5 giây, cuộn hết, bấm lưu/đồng ý | *The user grants the requested permissions, including pages_read_user_content.* |
-| 6 | Về Social Square: tick Page → **Connect 1 account** → Page hiện **Active** | *The Page is connected.* |
-| 7 | Mở bài đó trên facebook.com: thấy bình luận của người khác | *A visitor commented on a post Social Square published to this Page.* |
+| 6 | Về AHN Social Square: tick Page → **Connect 1 account** → Page hiện **Active** | *The Page is connected.* |
+| 7 | Mở bài đó trên facebook.com: thấy bình luận của người khác | *A visitor commented on a post AHN Social Square published to this Page.* |
 | 8 | **Community** → **Check now** → mở bài → bình luận hiện kèm tên người viết | *pages_read_user_content: comments on posts we published are read into one inbox for the agency.* |
 | 9 | Chỉ vào **Assign** và **Mark handled** | *Assign gives the comment to a colleague. Mark handled clears it from the queue.* |
 | 10 | **Analytics** → bài đó: số reaction, bình luận, share | *Reaction and comment counts only, no content and no identities, for the client's report.* |
@@ -67,9 +67,9 @@ nào.
 
 ### Ô mô tả quyền (tiếng Anh)
 
-> Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
+> AHN Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
 >
-> We request pages_read_user_content for two purposes, both limited to Pages a client has explicitly connected to Social Square and to posts our app published. It is also a dependency of pages_manage_engagement, which is part of this submission.
+> We request pages_read_user_content for two purposes, both limited to Pages a client has explicitly connected to AHN Social Square and to posts our app published. It is also a dependency of pages_manage_engagement, which is part of this submission.
 >
 > 1. Community inbox. We read the comments on posts we published so an agency can see and answer its clients' audiences in one place, instead of signing into each Page separately. Staff can assign a comment to a colleague, mark it handled, and reply as the brand. Every reply is written and sent by a person; we do not match keywords and send no automated or templated replies.
 >
@@ -83,11 +83,11 @@ nào.
 
 ### Ô hướng dẫn test (tiếng Anh)
 
-> 1. Go to https://www.socialsquare.site/sign-in → "Continue with Google" → sign in with [REVIEW_GMAIL] / [PASSWORD].
+> 1. Go to https://www.ahnsocialsquare.site/sign-in → "Continue with Google" → sign in with [REVIEW_GMAIL] / [PASSWORD].
 > 2. Left menu "Clients" → under brand [BRAND] click "Facebook" → "Continue with Facebook". Log in, choose your Page and grant access. Tick the Page and click "Connect 1 account".
 > 3. "Posts" → "New post": write a short post, select your Page, then "Publish now".
 > 4. On Facebook, comment on that post from another account.
-> 5. In Social Square open "Community" → "Check now" → open the post. The comment appears with the commenter's name. "Analytics" shows the post's reaction and comment counts.
+> 5. In AHN Social Square open "Community" → "Check now" → open the post. The comment appears with the commenter's name. "Analytics" shows the post's reaction and comment counts.
 
 **Hai câu không được dùng nữa** (có trong bản nộp 5/11, sai với code):
 "PDF reports" (chỉ có CSV) và "delete stored comments when a client disconnects"
@@ -103,13 +103,13 @@ nào.
 một video gắn được cho nhiều quyền, miễn là mỗi quyền đều được thấy rõ:
 
 1. Đăng nhập Facebook từ trạng thái **đã đăng xuất**, chọn Page, màn hình cấp quyền.
-2. Soạn bài trong Social Square (**Posts → New post**), chọn Page.
+2. Soạn bài trong AHN Social Square (**Posts → New post**), chọn Page.
 3. Đăng (**Publish now**, hoặc lên lịch rồi đợi bài lên).
 4. **Mở bài thật trên Facebook**, bằng link "View on Facebook" trong trang bài
    viết. Ví dụ của chính Meta cho quyền này kết thúc ở đúng cảnh này: bài hiện
    trên Page.
 
-Chú thích ở bước 3–4: *"pages_manage_posts: Social Square creates the post on the
+Chú thích ở bước 3–4: *"pages_manage_posts: AHN Social Square creates the post on the
 client's Page."* Nếu video đang có thiếu bước 4, chỉ cần quay thêm đoạn đó.
 
 **Về quy trình duyệt:** bản mô tả cũ lấy việc duyệt (nội bộ → client) làm giá
@@ -124,11 +124,11 @@ bộ (D-106) không cần client duyệt.
 
 ### Ô mô tả quyền (tiếng Anh)
 
-> Social Square is a social media management platform used by agencies to publish and manage content on behalf of their client businesses. Each client is an isolated workspace, agency staff are granted access per client, and every publish is recorded in an audit log.
+> AHN Social Square is a social media management platform used by agencies to publish and manage content on behalf of their client businesses. Each client is an isolated workspace, agency staff are granted access per client, and every publish is recorded in an audit log.
 >
-> We request pages_manage_posts to publish organic posts to Facebook Pages that a client has explicitly connected to Social Square.
+> We request pages_manage_posts to publish organic posts to Facebook Pages that a client has explicitly connected to AHN Social Square.
 >
-> How the permission is used — creating posts only. Agency staff compose a post in Social Square (text, optionally a link, a photo, several photos or a video), choose the client's Page, and publish it now or at a scheduled time. Social Square then creates the post on that Page, and shows a link to it. That is the entire use: we create organic Page posts and nothing else. We do not create ads and have no ad account.
+> How the permission is used — creating posts only. Agency staff compose a post in AHN Social Square (text, optionally a link, a photo, several photos or a video), choose the client's Page, and publish it now or at a scheduled time. AHN Social Square then creates the post on that Page, and shows a link to it. That is the entire use: we create organic Page posts and nothing else. We do not create ads and have no ad account.
 >
 > The value it adds. An agency manages many client brands; this puts writing, scheduling and publishing for every client's Page in one place, and a post can be routed through internal review and the client's approval before it goes out, with who approved what recorded. Without it, the agency would collect its clients' Facebook credentials and post from each Page by hand; connecting the Page through our app replaces that with a scoped authorization the client controls and can revoke at any time.
 >
@@ -136,13 +136,13 @@ bộ (D-106) không cần client duyệt.
 >
 > How we avoid posting twice. The Page feed endpoint accepts no idempotency key, so a network failure can leave us unsure whether a post was created. We never retry blindly: we check the Page's recent posts to find out, and if that is still inconclusive we stop and ask a person to check, rather than risk publishing the same content twice.
 >
-> What we do not do. This permission also allows editing and deleting Page posts, including, with pages_read_user_content, posts created by other people. We do none of those. We do not edit a post after it is published, and our app has no interface for it. We do not delete published posts: deleting a post inside Social Square is refused once it has been published, with a message that it would not remove it from Facebook. We never touch a post created by anyone other than our app. We do not use the aggregated, de-identified or anonymised analytics allowance of this permission, and we do not use client content to train models.
+> What we do not do. This permission also allows editing and deleting Page posts, including, with pages_read_user_content, posts created by other people. We do none of those. We do not edit a post after it is published, and our app has no interface for it. We do not delete published posts: deleting a post inside AHN Social Square is refused once it has been published, with a message that it would not remove it from Facebook. We never touch a post created by anyone other than our app. We do not use the aggregated, de-identified or anonymised analytics allowance of this permission, and we do not use client content to train models.
 
 ### Ô hướng dẫn test
 
 Dùng chung các bước 1–3 của `pages_read_user_content`, thêm một bước cuối:
 
-> 4. On the post's page in Social Square, click "View on Facebook": the post is on your Page.
+> 4. On the post's page in AHN Social Square, click "View on Facebook": the post is on your Page.
 
 ---
 
@@ -153,8 +153,8 @@ cần một cảnh có chú thích riêng. Thêm vào video:
 
 | Ở cảnh | Chú thích | Quyền |
 |---|---|---|
-| Sau khi đăng nhập Facebook, Social Square hiện **danh sách Page** của người đó; tick Page của client → **Connect 1 account** | *pages_show_list: lists the Pages this person manages, so they choose which to connect. Only the chosen Page is saved.* | `pages_show_list` |
-| **Settings → Accounts**: Page hiện **Active · checked …** | *pages_read_engagement: Social Square reads the Page's own data to confirm the connection still works.* | `pages_read_engagement` |
+| Sau khi đăng nhập Facebook, AHN Social Square hiện **danh sách Page** của người đó; tick Page của client → **Connect 1 account** | *pages_show_list: lists the Pages this person manages, so they choose which to connect. Only the chosen Page is saved.* | `pages_show_list` |
+| **Settings → Accounts**: Page hiện **Active · checked …** | *pages_read_engagement: AHN Social Square reads the Page's own data to confirm the connection still works.* | `pages_read_engagement` |
 | Trang bài viết: **View on Facebook ↗** | *pages_read_engagement: the link to the published post is read from the Page.* | `pages_read_engagement` |
 | **Analytics** → chọn Page ở hàng **Account** → thẻ **Pages and profiles**: Followers, Page views, Unique page views, Engagements ("As of …"); bên dưới là số liệu của bài | *read_insights: Page and post insights for the client's analytics and reports. A metric Meta has not reported shows as not available, never as zero.* | `read_insights` |
 
@@ -165,13 +165,13 @@ cần một cảnh có chú thích riêng. Thêm vào video:
 - Worker đọc số liệu Page mỗi ngày một lần (cửa sổ tính từ 00:00 UTC). Không
   muốn đợi thì bấm **Refresh figures** trên trang Analytics (D-122), đợi 1–2 phút
   rồi tải lại trang. Meta vẫn có thể báo số liệu Page trễ tới một ngày.
-- Quay bằng một bài đã đăng qua Social Square **từ hôm trước**; Page nên có chút
+- Quay bằng một bài đã đăng qua AHN Social Square **từ hôm trước**; Page nên có chút
   tương tác. Lọc theo đúng Page bằng hàng **Account**, để phần tổng không trộn số
   của X, Bluesky hay TikTok.
 
 ### `pages_show_list` — ô mô tả
 
-> Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
+> AHN Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
 >
 > We request pages_show_list so the person connecting Facebook can choose which of the Pages they manage to connect to a client. After Facebook Login we call /me/accounts and list the Pages by name; the person ticks the client's Page and only the Pages they choose are saved. A Page on which they lack the role needed to publish is shown with that reason rather than hidden, so they know why it cannot be used.
 >
@@ -181,7 +181,7 @@ cần một cảnh có chú thích riêng. Thêm vào video:
 
 ### `pages_read_engagement` — ô mô tả
 
-> Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
+> AHN Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
 >
 > We request pages_read_engagement to read the connected Page's own content and metadata, for three things:
 >
@@ -191,11 +191,11 @@ cần một cảnh có chú thích riêng. Thêm vào video:
 >
 > Why it is necessary. Without it we cannot confirm a connection works, cannot check whether an interrupted post was published — which risks posting the same content twice to a client's audience — and cannot link to what we published.
 >
-> What we do not do. This permission also allows reading followers' data — names, PSIDs and profile pictures — and Page events. We do not read either. We read only Pages a client has connected to Social Square, and we do not use the aggregated, de-identified or anonymised data allowance of this permission.
+> What we do not do. This permission also allows reading followers' data — names, PSIDs and profile pictures — and Page events. We do not read either. We read only Pages a client has connected to AHN Social Square, and we do not use the aggregated, de-identified or anonymised data allowance of this permission.
 
 ### `read_insights` — ô mô tả
 
-> Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
+> AHN Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
 >
 > We request read_insights to show each client how their Facebook Page and the posts we published for them perform. For the Page we read page_follows, page_media_view, page_total_media_view_unique and page_post_engagements, shown on the Analytics page as Followers, Page views, Unique page views and Engagements. For each published post we read post_media_view, post_total_media_view_unique, post_reactions_by_type_total and post_clicks. These fill the client's analytics dashboard and the CSV reports an agency exports for its client.
 >
@@ -238,7 +238,7 @@ username Instagram, không cần Page; OWNER-TODO §1d). Màn hình kết nối 
 | `instagram_manage_comments` | Không thể | **Gỡ khỏi bản nộp** |
 
 **Vì sao gỡ ba quyền không có `business`:** chúng thuộc luồng *Facebook Login for
-Instagram* (Instagram nối qua Facebook Page). Social Square không còn mở luồng đó
+Instagram* (Instagram nối qua Facebook Page). AHN Social Square không còn mở luồng đó
 trên màn hình kết nối, nên không có màn hình cấp quyền nào hỏi `instagram_basic`
 để quay. Video nào cũng sẽ cho thấy màn hình Instagram hỏi `instagram_business_*`,
 và Meta sẽ lại trả về với đúng lý do "video không khớp".
@@ -260,7 +260,7 @@ chúng. Gỡ khỏi configuration đó; Facebook Page không cần quyền Insta
 2. **Tài khoản Instagram để quay:** tài khoản professional (Business hoặc Creator),
    đúng tài khoản đã từng kết nối được (đã có role tester trên app). Đổi ngôn ngữ
    Instagram sang English.
-3. **Hôm trước:** đăng một bài ảnh lên tài khoản đó **qua Social Square**. Số liệu
+3. **Hôm trước:** đăng một bài ảnh lên tài khoản đó **qua AHN Social Square**. Số liệu
    cần thời gian mới có.
 4. **Sáng hôm quay, trước khi ngắt kết nối:** Analytics → hàng **Account** chọn
    tài khoản Instagram → **Refresh figures** → đợi 1–2 phút. Thẻ **Pages and
@@ -269,11 +269,11 @@ chúng. Gỡ khỏi configuration đó; Facebook Page không cần quyền Insta
      Bộ đọc số liệu Instagram xin cả lô chỉ số trong một lệnh gọi, giống bộ đọc
      Facebook trước D-121. Một chỉ số bị từ chối là mất cả lô.
 5. **Để màn hình đăng nhập và cấp quyền hiện lại:**
-   - Social Square → Settings → Accounts → **Disconnect** tài khoản Instagram
+   - AHN Social Square → Settings → Accounts → **Disconnect** tài khoản Instagram
      (không được còn bài đang lên lịch cho nó). Số liệu và bài cũ vẫn giữ liên
      kết khi kết nối lại (D-117).
-   - Instagram → Settings → **Apps and websites** → gỡ Social Square nếu có.
-   - Trong profile Chrome dùng quay: **đăng nhập Social Square, đăng xuất
+   - Instagram → Settings → **Apps and websites** → gỡ AHN Social Square nếu có.
+   - Trong profile Chrome dùng quay: **đăng nhập AHN Social Square, đăng xuất
      Instagram.**
 6. **Một người thật khác** cầm điện thoại, sẵn sàng bình luận (tài khoản thật,
    Meta cấm tài khoản giả). Một ảnh JPEG tỉ lệ 1:1 hoặc 4:5.
@@ -282,11 +282,11 @@ chúng. Gỡ khỏi configuration đó; Facebook Page không cần quyền Insta
 
 | # | Thao tác | Chú thích chèn vào video | Quyền |
 |---|---|---|---|
-| 1 | Dashboard → **Clients** (thấy nhiều client) | *Social Square: agencies manage social media for their client brands. Each client is a separate workspace.* | — |
+| 1 | Dashboard → **Clients** (thấy nhiều client) | *AHN Social Square: agencies manage social media for their client brands. Each client is a separate workspace.* | — |
 | 2 | Clients → brand → nút **Instagram**. Dừng ở dòng "You will sign in at Instagram with the account's own username. No Facebook Page is needed." → **Continue with Instagram** | *The agency connects the client's Instagram professional account with Business Login for Instagram.* | — |
 | 3 | Trang đăng nhập Instagram: username, mật khẩu (hiện dấu chấm), **Log in** | *The account owner logs in to Instagram.* | — |
 | 4 | Màn hình cấp quyền: dừng 3–5 giây, cuộn hết, bấm **Allow** | *The owner grants instagram_business_basic, instagram_business_content_publish, instagram_business_manage_comments and instagram_business_manage_insights.* | cả bốn |
-| 5 | Về Social Square: danh sách hiện tên và username → tick → **Connect 1 account** | *instagram_business_basic: Social Square reads the account's username, name and profile picture so staff know which account they post to.* | basic |
+| 5 | Về AHN Social Square: danh sách hiện tên và username → tick → **Connect 1 account** | *instagram_business_basic: AHN Social Square reads the account's username, name and profile picture so staff know which account they post to.* | basic |
 | 6 | Settings → Accounts: tài khoản **Active · checked …** | *instagram_business_basic: the connection is checked on a schedule and renewed before its 60-day expiry.* | basic |
 | 7 | **Posts → New post**: caption, gắn ảnh, chọn tài khoản Instagram → **Publish now** → đợi **Published** | *instagram_business_content_publish: staff write the post and publish it to the client's account.* | content_publish |
 | 8 | Trang bài: **View on Instagram ↗** → bài hiện trên Instagram | *The post is live on Instagram. Its link is read back from the account.* | content_publish, basic |
@@ -298,7 +298,7 @@ chúng. Gỡ khỏi configuration đó; Facebook Page không cần quyền Insta
 
 1. Người kia bình luận vào bài vừa đăng ở bước 7 (quay màn hình điện thoại, hoặc
    mở Instagram trên một cửa sổ khác).
-2. Social Square → **Community** → **Check now** → mở bài: bình luận hiện kèm
+2. AHN Social Square → **Community** → **Check now** → mở bài: bình luận hiện kèm
    tên người viết; ảnh đại diện của tài khoản hiện ở đầu bài.
 3. **Reply** → gõ câu trả lời → **Post reply**.
 4. Tải lại bài trên Instagram: câu trả lời nằm ngay dưới bình luận gốc.
@@ -311,7 +311,7 @@ trước khi quay.
 
 ### `instagram_business_basic` — ô mô tả
 
-> Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
+> AHN Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
 >
 > We request instagram_business_basic because every Instagram feature in our app is built on it. A client connects their own Instagram professional account through Business Login for Instagram: no Facebook Page is needed, and nobody at the agency holds the client's password. We use this permission for five things, only on accounts a client has connected:
 >
@@ -330,11 +330,11 @@ it has passed the internal review and the client's own approval" (workspace nộ
 không cần client duyệt, D-106) và "an audit log the client can be shown" (client
 không có trang xem audit log).
 
-> Social Square is a social media management platform used by agencies to publish and manage content on behalf of their client businesses. Each client is an isolated workspace, agency staff are granted access per client, and every publish is recorded in an audit log.
+> AHN Social Square is a social media management platform used by agencies to publish and manage content on behalf of their client businesses. Each client is an isolated workspace, agency staff are granted access per client, and every publish is recorded in an audit log.
 >
-> We request instagram_business_content_publish to publish organic feed content to Instagram professional accounts whose owners have connected them to Social Square through Business Login for Instagram.
+> We request instagram_business_content_publish to publish organic feed content to Instagram professional accounts whose owners have connected them to AHN Social Square through Business Login for Instagram.
 >
-> How the permission is used. Agency staff compose a post in Social Square: a caption of up to 2,200 characters with up to 30 hashtags, and a single image, a single video published as a Reel, or a carousel of 2 to 10 images. They choose the client's account and publish now or at a scheduled time. We create a media container on the account and then publish it, which is the two-step flow the API requires; Instagram fetches the media from a URL we provide. Social Square then shows a link to the published post. Everything is organic feed content. We create no ads and have no ad account.
+> How the permission is used. Agency staff compose a post in AHN Social Square: a caption of up to 2,200 characters with up to 30 hashtags, and a single image, a single video published as a Reel, or a carousel of 2 to 10 images. They choose the client's account and publish now or at a scheduled time. We create a media container on the account and then publish it, which is the two-step flow the API requires; Instagram fetches the media from a URL we provide. AHN Social Square then shows a link to the published post. Everything is organic feed content. We create no ads and have no ad account.
 >
 > The value it adds. An agency manages many client brands; this puts writing, scheduling and publishing for every client's account in one place, and a post can be routed through internal review and the client's approval before it goes out, with who approved what recorded. Without it, the agency would collect its clients' Instagram passwords and post by hand. Business Login replaces that with an authorization the client grants from their own account and can revoke at any time.
 >
@@ -355,7 +355,7 @@ log the client can be shown" ở câu đầu. Ô "Test post" điền link bài �
 Thay bản ở OWNER-TODO §1e. Bản đó ghi tên quyền cũ (`instagram_manage_insights`)
 và nói client xem số liệu trong portal (portal không có trang số liệu).
 
-> Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
+> AHN Social Square is a social media management platform used by agencies to publish and report on content for their client businesses. Each client is an isolated workspace.
 >
 > We request instagram_business_manage_insights to show each client how their Instagram professional account and the posts we published for them perform. We read insights only for accounts the client connected through Business Login for Instagram.
 >
@@ -367,14 +367,14 @@ và nói client xem số liệu trong portal (portal không có trang số liệ
 >
 > How we handle the data. Insights are read on a schedule, or when staff press Refresh figures, never when a page is opened. A metric Instagram has not reported is shown as not available, never as zero. We read totals only and request no demographic metrics, so nothing about an individual follower is collected.
 >
-> What we do not do. We read insights only for accounts connected to Social Square, never for other businesses' accounts. We do not use the aggregated, de-identified or anonymised data allowance of this permission to improve our app or for marketing or advertising.
+> What we do not do. We read insights only for accounts connected to AHN Social Square, never for other businesses' accounts. We do not use the aggregated, de-identified or anonymised data allowance of this permission to improve our app or for marketing or advertising.
 
 ### Ô hướng dẫn test (tiếng Anh, chung cho bốn quyền)
 
-> 1. Go to https://www.socialsquare.site/sign-in → "Continue with Google" → sign in with [REVIEW_GMAIL] / [PASSWORD].
+> 1. Go to https://www.ahnsocialsquare.site/sign-in → "Continue with Google" → sign in with [REVIEW_GMAIL] / [PASSWORD].
 > 2. Left menu "Clients" → under brand [BRAND] click "Instagram" → "Continue with Instagram". Log in with an Instagram professional account and allow access. Tick the account and click "Connect 1 account" (instagram_business_basic).
 > 3. "Posts" → "New post": write a caption, attach an image, select the Instagram account, then "Publish now". On the post's page, "View on Instagram" opens it (instagram_business_content_publish).
-> 4. Comment on that post from another Instagram account. In Social Square open "Community" → "Check now" → open the post; the comment appears. Click "Reply", type a reply and click "Post reply"; it appears under the comment on Instagram (instagram_business_manage_comments).
+> 4. Comment on that post from another Instagram account. In AHN Social Square open "Community" → "Check now" → open the post; the comment appears. Click "Reply", type a reply and click "Post reply"; it appears under the comment on Instagram (instagram_business_manage_comments).
 > 5. "Analytics" → choose the account under "Account": the "Pages and profiles" card shows account insights, and the posts below show their own. Instagram can take up to a day to report figures for a new post (instagram_business_manage_insights).
 
 ---
@@ -391,18 +391,18 @@ tier…"*) chỉ đúng khi đã bật billing ở Google AI Studio và đặt `
 - xóa cả đoạn "Optional assistant" và **không bật** AI Assistant cho brand nào có
   Instagram, tới khi chuyển gói.
 
-**Video Meta đòi:** luồng đăng nhập Instagram và cấp quyền; **Social Square gửi
+**Video Meta đòi:** luồng đăng nhập Instagram và cấp quyền; **AHN Social Square gửi
 tin trả lời**; hộp thư Instagram (web hoặc điện thoại) hiện tin đó. Không nhận ảnh
 chụp màn hình. Kèm lệnh cURL tạo bằng API Integration Helper (dashboard →
 Instagram).
 
 ### Ô mô tả
 
-> Social Square is a social media management platform used by agencies to run the social accounts of their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
+> AHN Social Square is a social media management platform used by agencies to run the social accounts of their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
 >
-> We request instagram_business_manage_messages to give an agency one inbox for the Instagram Direct conversations of client accounts that the client has connected to Social Square through Business Login for Instagram.
+> We request instagram_business_manage_messages to give an agency one inbox for the Instagram Direct conversations of client accounts that the client has connected to AHN Social Square through Business Login for Instagram.
 >
-> How the permission is used. When someone messages a connected account, Instagram notifies us by webhook and the conversation appears in Social Square's inbox; we also read the account's recent conversations to catch up on anything a webhook missed. A staff member reads the conversation, can assign it to a colleague or mark it handled, and replies. The reply is sent as the brand and appears in the person's Instagram inbox like any reply written in the Instagram app. We only answer: replies go only into conversations the person started and only within Instagram's 24-hour messaging window. Social Square never messages anyone first and sends no broadcast or marketing messages.
+> How the permission is used. When someone messages a connected account, Instagram notifies us by webhook and the conversation appears in AHN Social Square's inbox; we also read the account's recent conversations to catch up on anything a webhook missed. A staff member reads the conversation, can assign it to a colleague or mark it handled, and replies. The reply is sent as the brand and appears in the person's Instagram inbox like any reply written in the Instagram app. We only answer: replies go only into conversations the person started and only within Instagram's 24-hour messaging window. AHN Social Square never messages anyone first and sends no broadcast or marketing messages.
 >
 > Optional assistant. An agency can turn on an AI assistant for a brand. By default it only drafts a reply, which staff edit and send themselves. Where the agency allows it, it may also answer when no staff member is available, using only information the brand has written down, and every message it sends ends with a line saying it is an automatic reply. It never handles complaints, refunds, payments, orders, accounts, legal or safety matters, or personal details: those, and anything it cannot answer from the brand's information, are passed to a person, and the customer is told so. Anyone can stop it by replying "stop". To write an answer, the recent messages of that one conversation are sent to Google's Gemini API, with phone numbers, card and ID numbers, codes and email addresses removed first; the person's name and identifier are not sent. We use Gemini's paid tier, under which Google does not use this content to improve its products.
 >
@@ -422,23 +422,23 @@ paid tier…" trong `pages_messaging` cũng theo đúng điều kiện ở mục
 assistant" và không bật AI cho brand có Facebook.
 
 **Video:** đăng nhập Facebook và cấp quyền → một người nhắn vào Page → tin hiện ở
-Social Square → **Social Square gửi trả lời** → Messenger của người đó hiện câu
+AHN Social Square → **AHN Social Square gửi trả lời** → Messenger của người đó hiện câu
 trả lời. Một video dùng cho cả hai quyền. Kèm lệnh cURL từ API Integration Helper
 (dashboard → Messenger).
 
-Chú thích cho `pages_manage_metadata` đặt ở cảnh tin hiện trong Social Square vài
+Chú thích cho `pages_manage_metadata` đặt ở cảnh tin hiện trong AHN Social Square vài
 giây sau khi gửi: *"pages_manage_metadata: the Page is subscribed to our
 webhooks, so the message arrives in seconds."*
 
 ### `pages_manage_metadata`
 
-> Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
+> AHN Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
 >
-> We use pages_manage_metadata for one thing: subscribing a Page that a client has connected to Social Square to our app's webhooks, with POST /{page-id}/subscribed_apps. We subscribe to three fields:
+> We use pages_manage_metadata for one thing: subscribing a Page that a client has connected to AHN Social Square to our app's webhooks, with POST /{page-id}/subscribed_apps. We subscribe to three fields:
 >
 > 1. messages, so a message to the Page appears in the agency's inbox within seconds instead of at our next scheduled read. Replies have to be sent within Messenger's 24-hour window, so the delay matters.
-> 2. message_echoes, so that when someone answers from Meta Business Suite or the Page's own inbox, Social Square marks the conversation handled and staff do not answer the same person twice.
-> 3. feed, so a new comment on a post that Social Square published is read right away. Feed events about other posts are ignored.
+> 2. message_echoes, so that when someone answers from Meta Business Suite or the Page's own inbox, AHN Social Square marks the conversation handled and staff do not answer the same person twice.
+> 3. feed, so a new comment on a post that AHN Social Square published is read right away. Feed events about other posts are ignored.
 >
 > What we do not do. The subscription is the only call we make with this permission. We do not change any Page setting. A webhook event for a Page that is no longer connected is discarded, and an event's content is removed from our intake as soon as it has been delivered to the client's workspace. We do not use the aggregated, de-identified or anonymised data allowance of this permission.
 >
@@ -446,13 +446,13 @@ webhooks, so the message arrives in seconds."*
 
 ### `pages_messaging`
 
-> Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
+> AHN Social Square is a social media management platform used by agencies to publish, moderate and report on content for their client businesses. Each client is an isolated workspace, and agency staff are given access per client.
 >
-> We use pages_messaging for customer support: one inbox for the Messenger conversations of client Pages connected to Social Square, so agency staff can answer a Page's customers without signing into each Page separately.
+> We use pages_messaging for customer support: one inbox for the Messenger conversations of client Pages connected to AHN Social Square, so agency staff can answer a Page's customers without signing into each Page separately.
 >
 > Reading. Messages arrive by webhook. We also read the Page's recent Messenger conversations (GET /{page-id}/conversations, with the participants and the latest messages) to catch up on anything a webhook missed.
 >
-> Replying. A staff member reads the conversation, can assign it to a colleague or mark it handled, and replies. The reply is sent through the Send API as the Page, with messaging_type RESPONSE, only to a person who wrote to the Page first and only within the 24-hour standard messaging window. Social Square never starts a conversation and sends no promotional, broadcast or subscription messages. We do not use message tags, and we do not use the calling features of this permission.
+> Replying. A staff member reads the conversation, can assign it to a colleague or mark it handled, and replies. The reply is sent through the Send API as the Page, with messaging_type RESPONSE, only to a person who wrote to the Page first and only within the 24-hour standard messaging window. AHN Social Square never starts a conversation and sends no promotional, broadcast or subscription messages. We do not use message tags, and we do not use the calling features of this permission.
 >
 > Optional assistant. An agency can turn on an AI assistant for a brand. By default it only drafts a reply, which staff edit and send themselves. Where the agency allows it, it may also answer within the 24-hour window when no staff member is available, using only information the brand has written down, and every message it sends ends with a line saying it is an automatic reply. It never handles complaints, refunds, payments, orders, accounts, legal or safety matters, or personal details: those, and anything it cannot answer from the brand's information, are passed to a person, and the customer is told so. Anyone can stop it by replying "stop". To write an answer, the recent messages of that one conversation are sent to Google's Gemini API, with phone numbers, card and ID numbers, codes and email addresses removed first; the person's name and identifier are not sent. We use Gemini's paid tier, under which Google does not use this content to improve its products.
 >
@@ -486,15 +486,15 @@ webhooks, so the message arrives in seconds."*
 Thay `[REVIEW_GMAIL]`, `[FB_TESTER_EMAIL]`, `[PASSWORD]` và `[PAGE_USERNAME]` trước
 khi dán.
 
-> Social Square is a staffed inbox, not a bot: replies are typed and sent by a person. There is no Get Started button, menu or webview; the person simply writes to the Page.
+> AHN Social Square is a staffed inbox, not a bot: replies are typed and sent by a person. There is no Get Started button, menu or webview; the person simply writes to the Page.
 >
 > Accounts:
-> - Social Square (the Page management surface): [REVIEW_GMAIL] / [PASSWORD], signed in with "Continue with Google". This account manages the client workspace that the AHN DEV TEST Page is connected to.
+> - AHN Social Square (the Page management surface): [REVIEW_GMAIL] / [PASSWORD], signed in with "Continue with Google". This account manages the client workspace that the AHN DEV TEST Page is connected to.
 > - Facebook: [FB_TESTER_EMAIL] / [PASSWORD]. A real Facebook account with the Tester role on this app. It plays the customer who writes to the Page.
 >
 > Step 1: Log in to Facebook as [FB_TESTER_EMAIL]. Go to https://m.me/[PAGE_USERNAME] (the AHN DEV TEST Page) and send any message, for example "Hi, are you open on Sunday?".
 >
-> Step 2: In another browser window, go to https://www.socialsquare.site/sign-in, click "Continue with Google" and sign in as [REVIEW_GMAIL].
+> Step 2: In another browser window, go to https://www.ahnsocialsquare.site/sign-in, click "Continue with Google" and sign in as [REVIEW_GMAIL].
 >
 > Step 3: In the left menu click "Community", then the "Messages" tab. The conversation appears within about 15 seconds without reloading (pages_manage_metadata: the Page is subscribed to our webhooks). If it has not appeared, click "Check now". The row shows the sender's name, the message and how long is left to reply ("Reply within …").
 >
@@ -502,6 +502,6 @@ khi dán.
 >
 > Step 5: Return to Messenger as [FB_TESTER_EMAIL]: the reply has arrived from the AHN DEV TEST Page.
 >
-> Step 6 (optional): Send the Page another message. The conversation moves back into the queue in Social Square by itself.
+> Step 6 (optional): Send the Page another message. The conversation moves back into the queue in AHN Social Square by itself.
 >
-> Social Square only replies to a person who wrote first, and only within the 24-hour messaging window; after that the reply box is closed. Connecting a Page with Facebook Login is shown in the screencast. To repeat it yourself, open Settings → Accounts; this needs a Facebook account with a role on the Page.
+> AHN Social Square only replies to a person who wrote first, and only within the 24-hour messaging window; after that the reply box is closed. Connecting a Page with Facebook Login is shown in the screencast. To repeat it yourself, open Settings → Accounts; this needs a Facebook account with a role on the Page.

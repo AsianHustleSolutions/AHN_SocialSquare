@@ -15,7 +15,7 @@ import {
  * Three things, all ES256 (P-256 / SHA-256), all signed in the JOSE `r||s`
  * form (`ieee-p1363`) rather than DER, which is what a JWT verifier expects:
  *
- *   • the **client assertion** that authenticates Social Square at the token
+ *   • the **client assertion** that authenticates AHN Social Square at the token
  *     endpoint (`private_key_jwt`), signed with the app's long-lived key;
  *   • a **DPoP proof** for every request, signed with the session's own key,
  *     binding each access token to that key;
@@ -155,7 +155,7 @@ export function dpopProof(input: {
 }
 
 /**
- * The `private_key_jwt` client assertion (RFC 7523): Social Square proving it
+ * The `private_key_jwt` client assertion (RFC 7523): AHN Social Square proving it
  * is itself to the authorization server, whose issuer is the audience.
  */
 export function clientAssertion(input: {

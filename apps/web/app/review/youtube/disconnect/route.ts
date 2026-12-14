@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
  * This used to call `oauth2.googleapis.com/revoke`. Google revokes the whole
  * grant between that Google account and this OAuth client, and this page shares
  * its client with the product. So testing here with a Google account whose
- * channel is also connected in Social Square, then pressing Disconnect, killed
+ * channel is also connected in AHN Social Square, then pressing Disconnect, killed
  * that channel's refresh token: the next renewal failed with `invalid_grant`
  * and the channel showed as disconnected. The product's adapter has never
  * revoked, for the same reason (`YouTubeProvider.revoke`). Somebody who wants

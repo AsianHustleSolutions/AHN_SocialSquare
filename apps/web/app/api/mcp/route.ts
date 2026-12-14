@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 /**
- * The Social Square MCP server (D-109).
+ * The AHN Social Square MCP server (D-109).
  *
  * Every request: a bearer token resolved to a live grant; the person and
  * their membership resolved fresh (a removed or suspended member, or a Client,

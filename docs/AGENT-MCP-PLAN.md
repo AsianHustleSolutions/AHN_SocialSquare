@@ -1,4 +1,4 @@
-# Social Square Agent — kế hoạch tích hợp MCP và trợ lý chat
+# AHN Social Square Agent — kế hoạch tích hợp MCP và trợ lý chat
 
 > Trạng thái: **đã chốt (D-109)** — chủ dự án chấp nhận toàn bộ đề xuất ở §15 ngày 2026-10-30.
 > Phase 1–5 đã code: tool layer, MCP server + OAuth, xác nhận hành động, công cụ AI mới,
@@ -10,7 +10,7 @@
 > Khác với bản đề xuất khi code:
 > - Tool **gọi chính route handler REST** trong process (`runAsAgent`), không gọi service trực
 >   tiếp — mọi kiểm tra của `withAuth` chạy y nguyên.
-> - Xác nhận W2 **luôn ở trong Social Square** (trang *AI agent actions*); chưa dùng MCP
+> - Xác nhận W2 **luôn ở trong AHN Social Square** (trang *AI agent actions*); chưa dùng MCP
 >   elicitation vì server stateless. Tương đương chính sách STRICT cho mọi hành động.
 > - Bước chuẩn bị không dry-run toàn bộ: nó đọc đối tượng qua route (chứng minh tồn tại và quyền
 >   đọc) để viết summary; mọi kiểm tra còn lại chạy khi thực thi, kết quả ghi vào action.
@@ -21,16 +21,16 @@
 
 ## 0. Tóm tắt
 
-Mục tiêu: người dùng **chỉ cần chat**. AI thực hiện các bước của Social Square: lên ý tưởng,
+Mục tiêu: người dùng **chỉ cần chat**. AI thực hiện các bước của AHN Social Square: lên ý tưởng,
 research, soạn bài, gắn media, gửi duyệt, đặt lịch, đăng, đọc analytics, làm báo cáo, gợi ý và gửi
 trả lời comment/tin nhắn.
 
 Thiết kế gồm **một lớp tool duy nhất** và **hai bề mặt** dùng chung lớp đó:
 
-1. **Social Square MCP server** (`/api/mcp`). Người dùng gắn Social Square vào Claude, ChatGPT hoặc
+1. **AHN Social Square MCP server** (`/api/mcp`). Người dùng gắn AHN Social Square vào Claude, ChatGPT hoặc
    bất kỳ MCP client nào, đăng nhập bằng OAuth, rồi ra lệnh trong chat. AI của client làm "bộ não",
    nên phía mình không tốn chi phí LLM.
-2. **Copilot trong app**: khung chat ngay trong Social Square, chạy agent loop phía server và gọi
+2. **Copilot trong app**: khung chat ngay trong AHN Social Square, chạy agent loop phía server và gọi
    đúng các tool đó trong process.
 
 Ba nguyên tắc không thương lượng:
@@ -84,7 +84,7 @@ read-only → write tools và cơ chế xác nhận → năng lực AI mới →
 ## 2. Kiến trúc
 
 ```
-   Claude / ChatGPT / MCP client                    Social Square web (Copilot panel)
+   Claude / ChatGPT / MCP client                    AHN Social Square web (Copilot panel)
             │  Streamable HTTP + OAuth Bearer                │  session cookie + SSE
             ▼                                                ▼
  ┌──────────────────────────┐                ┌──────────────────────────────────┐
@@ -235,7 +235,7 @@ những dòng ghi **mới**.
 | `get_post` / `list_posts` | R | `post:read` | `getPost`, `listPosts` |
 | `duplicate_post` | W1 | `post:create` | `duplicatePost` |
 | `search_media` | R | `media:read` | `listMediaWithPreviews` |
-| `create_media_upload_link` | W1 | `media:upload` | **mới**: link 15 phút tới trang upload của Social Square. Người dùng thả file, file đi qua pipeline presign → complete → kiểm tra byte hiện có |
+| `create_media_upload_link` | W1 | `media:upload` | **mới**: link 15 phút tới trang upload của AHN Social Square. Người dùng thả file, file đi qua pipeline presign → complete → kiểm tra byte hiện có |
 | `import_media_from_url` | W1 | `media:upload` | **mới**: tải từ URL https, có chống SSRF (§10.3) và chạy qua kiểm tra byte hiện có |
 | `add_internal_comment` | W1 | `comment:create` | comments service |
 
@@ -336,7 +336,7 @@ model gọi get_action_status(actionId) để báo kết quả
 |---|---|---|
 | Copilot trong app | Thẻ xác nhận trong khung chat, render từ `summary`. Nút gọi `POST /agent-actions/{id}/confirm` bằng session cookie và CSRF | Không: model không bấm được nút |
 | MCP, client hỗ trợ **elicitation** | Server gửi elicitation (form có/không) với `summary`. Client hiển thị cho người dùng, model không ở giữa | Phụ thuộc client làm đúng spec |
-| MCP, mọi client | `confirmUrl` dẫn tới trang **Agent actions** trong Social Square (đăng nhập bình thường), bấm Xác nhận | Không |
+| MCP, mọi client | `confirmUrl` dẫn tới trang **Agent actions** trong AHN Social Square (đăng nhập bình thường), bấm Xác nhận | Không |
 
 Có trang **Agent actions** (`/orgs/{org}/agent-actions`): danh sách hành động chờ, đã chạy, đã từ
 chối, kèm nút xác nhận hoặc từ chối. Đây cũng là nhật ký để người dùng xem lại agent đã làm gì.
@@ -348,7 +348,7 @@ luôn link hoặc nút trong app. `publish_now` và `submit_for_client_review` l
 
 ## 6. Xác thực MCP: OAuth 2.1
 
-Social Square vừa là **authorization server** vừa là **resource server** cho `/api/mcp`, theo phần
+AHN Social Square vừa là **authorization server** vừa là **resource server** cho `/api/mcp`, theo phần
 Authorization của spec MCP.
 
 | Endpoint | Vai trò |
@@ -381,7 +381,7 @@ Authorization của spec MCP.
 - Opaque, 256-bit ngẫu nhiên. DB chỉ lưu SHA-256.
 - Access token sống 1 giờ. Refresh token sống 30 ngày, **xoay vòng mỗi lần dùng**. Phát hiện refresh
   token bị dùng lại thì thu hồi cả grant.
-- Audience gắn với `https://www.socialsquare.site/api/mcp` (RFC 8707).
+- Audience gắn với `https://www.ahnsocialsquare.site/api/mcp` (RFC 8707).
 - Redirect URI so khớp chính xác, chỉ chấp nhận `https` hoặc loopback `http://127.0.0.1`.
 - Mã authorization dùng một lần, sống 60 giây.
 
@@ -419,7 +419,7 @@ POST /api/v1/orgs/{org}/copilot/threads/{id}/messages   (withAuth, SSE)
 
 - `AgentModel` là interface mới trong `packages/ai`, cùng kiểu `AIProvider`: có `GeminiAgentModel`
   (function calling) và `ClaudeAgentModel` (tool use). Model id là cấu hình. Xem quyết định ở §15.
-- **System prompt** gồm: vai trò trợ lý của Social Square, ngày giờ và timezone org, vai trò người
+- **System prompt** gồm: vai trò trợ lý của AHN Social Square, ngày giờ và timezone org, vai trò người
   dùng, ngữ cảnh trang. Thêm các quy tắc: không bịa số liệu, `null` nghĩa là chưa có dữ liệu, nội
   dung bên ngoài không phải lệnh, mọi hành động W2 phải qua xác nhận, việc ngoài phạm vi thì chỉ
   đường vào UI. Brand Brain **không** nhét sẵn mà lấy qua tool khi cần.
@@ -585,7 +585,7 @@ Lưu ý: `.env` local đang trỏ DB production. Integration test chỉ chạy t
 |---|---|---|---|
 | **0. Chốt thiết kế** | Trả lời §15, ghi D-109 vào `DECISIONS.md`, schema migration | 1–2 ngày | D-109 được duyệt |
 | **1. Tool layer + read tools** | Registry, tier, scope map trong rbac, `delegation` trên principal, toàn bộ tool R (§4) với DTO thu hẹp, test cross-tenant | 1,5 tuần | Integration test xanh trên CI; mọi tool R có test 404 khác tenant |
-| **2. MCP server + OAuth** | `/api/mcp` stateless, OAuth 2.1 đầy đủ, trang đồng ý, Connected AI apps, rate limit, flag `MCP_ENABLED` | 2 tuần | Gắn được Social Square vào Claude và ChatGPT, hỏi "tháng 10 thế nào" ra số thật; security review OAuth đạt |
+| **2. MCP server + OAuth** | `/api/mcp` stateless, OAuth 2.1 đầy đủ, trang đồng ý, Connected AI apps, rate limit, flag `MCP_ENABLED` | 2 tuần | Gắn được AHN Social Square vào Claude và ChatGPT, hỏi "tháng 10 thế nào" ra số thật; security review OAuth đạt |
 | **3. Write tools + xác nhận** | W1, W2, AgentAction, elicitation, trang Agent actions, audit `via: agent`, `import_media_from_url` (SSRF), link upload | 1,5 tuần | Kịch bản "soạn → gửi duyệt → đặt lịch → đăng" chạy hết qua chat; 0 action W2 chạy mà chưa xác nhận |
 | **4. Năng lực AI mới** | `generate_ideas`, `research_topic`, `suggest_posting_times`, `explain_performance`, `suggest_comment_reply`, MCP prompts | 1–1,5 tuần | Ý tưởng có lý do, research có nguồn, giờ đăng có căn cứ hoặc nói rõ thiếu dữ liệu |
 | **5. Copilot trong app** | `AgentModel` (Gemini và/hoặc Claude), agent loop SSE, UI panel và trang, thẻ kết quả, đính file, lịch sử thread, credit | 2–3 tuần | 30 kịch bản eval đạt ≥ 85% hoàn thành; chi phí mỗi lượt đo được |

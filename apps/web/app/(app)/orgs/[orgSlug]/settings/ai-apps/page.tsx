@@ -14,7 +14,7 @@ interface PageProps {
 }
 
 /**
- * Connect Claude, ChatGPT or another MCP client to Social Square, and see and
+ * Connect Claude, ChatGPT or another MCP client to AHN Social Square, and see and
  * revoke what is connected (D-109 §6).
  */
 export default async function AiAppsPage({ params }: PageProps) {

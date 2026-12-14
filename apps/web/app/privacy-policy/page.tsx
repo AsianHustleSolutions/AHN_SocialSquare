@@ -119,9 +119,9 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <Strong>Comments from the public</Strong> — the text of a comment left on a post AHN
-              Social Square published, the public display name shown beside it, the platform&rsquo;s
-              own id for the comment and when it was posted. No identifier for the person is stored;
-              see the section below.
+              AHN Social Square published, the public display name shown beside it, the
+              platform&rsquo;s own id for the comment and when it was posted. No identifier for the
+              person is stored; see the section below.
             </li>
             <li>
               <Strong>Private messages</Strong> — where an agency has switched them on, the messages
@@ -159,7 +159,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <Code>pages_read_engagement</Code> — to read back how posts published through AHN AHN
-              Social Square performed.
+              AHN Social Square performed.
             </li>
             <li>
               <Code>pages_manage_posts</Code> — to publish the posts you schedule.

@@ -11,40 +11,40 @@
 
 ## 🔴 CHẶN RA MẮT — không có thì không bán được
 
-### 0. Chuyển domain sang `www.socialsquare.site` (2026-11-11)
+### 0. Chuyển domain sang `www.ahnsocialsquare.site` (2026-11-11)
 
 Code không ghi cứng domain ở đâu cả. Mọi redirect URI, link xác nhận, client id
 của Bluesky và audience của MCP đều lấy từ **`APP_URL`**. Nhưng mỗi nền tảng chỉ
 chấp nhận URL đã đăng ký trước, nên **thứ tự làm quan trọng**: đăng ký URL mới ở
 mọi nơi (giữ cả URL cũ), rồi mới đổi `APP_URL`.
 
-> **Tình trạng lúc soát (2026-11-11):** `socialsquare.site` chuyển sang
-> `www.socialsquare.site`, rồi **lại bị chuyển về `www.anhoi.co`**. Lần chuyển
+> **Tình trạng lúc soát (2026-11-11):** `ahnsocialsquare.site` chuyển sang
+> `www.ahnsocialsquare.site`, rồi **lại bị chuyển về `www.anhoi.co`**. Lần chuyển
 > thứ hai do app làm, dựa trên `APP_URL` — nghĩa là production vẫn đang chạy với
 > `APP_URL=https://www.anhoi.co`. Đổi biến trên Vercel xong phải **redeploy** thì
 > mới có hiệu lực.
 
 **Bước 1 — Đăng ký URL mới. Giữ URL cũ cho tới khi xong bước 4.**
 
-Đổi `https://www.anhoi.co` thành `https://www.socialsquare.site` trong mọi URL dưới đây.
+Đổi `https://www.anhoi.co` thành `https://www.ahnsocialsquare.site` trong mọi URL dưới đây.
 
 | Nơi | Cần thêm |
 |---|---|
-| **Firebase** → Authentication → Settings → Authorized domains | `www.socialsquare.site`. **Thiếu cái này thì không ai đăng nhập được** (lỗi `auth/unauthorized-domain`) |
+| **Firebase** → Authentication → Settings → Authorized domains | `www.ahnsocialsquare.site`. **Thiếu cái này thì không ai đăng nhập được** (lỗi `auth/unauthorized-domain`) |
 | **Meta — app Facebook** | App Domains, Site URL, Privacy Policy URL, Terms URL, Data Deletion URL, Valid OAuth Redirect URIs (`/api/v1/social/oauth/facebook/callback`) |
 | **Meta — app Instagram** (Business Login) | Redirect URI `/api/v1/social/oauth/instagram/callback`, và các URL deauthorize / data deletion |
 | **Meta — app Threads** | Redirect, Uninstall và Delete callback URLs |
 | **TikTok** | Redirect URI của sản phẩm và `/review/tiktok/callback`, Website URL, Terms, Privacy |
-| **Google Cloud** (YouTube) | Authorized redirect URIs (sản phẩm và `/review/youtube/callback`), JavaScript origins; OAuth consent screen → Authorized domains: `socialsquare.site`, đã xác minh trong Search Console |
+| **Google Cloud** (YouTube) | Authorized redirect URIs (sản phẩm và `/review/youtube/callback`), JavaScript origins; OAuth consent screen → Authorized domains: `ahnsocialsquare.site`, đã xác minh trong Search Console |
 | **LinkedIn, Pinterest, X** | Redirect / Callback URI, Website, Terms, Privacy |
 | **Bucket** → CORS | Bucket phải cho phép domain mới, thiếu thì upload ảnh/video từ trình duyệt bị chặn. Với Railway bucket (§0b): chạy lệnh `cors` với cả hai domain |
 
-**Bước 2 — Đổi `APP_URL=https://www.socialsquare.site`** trên **cả Vercel và
+**Bước 2 — Đổi `APP_URL=https://www.ahnsocialsquare.site`** trên **cả Vercel và
 Railway**, rồi redeploy cả hai. Worker dùng biến này để dựng link và client id
 của Bluesky.
 
 **Bước 3 — Kiểm tra:**
-- Mở `https://www.socialsquare.site`: trang không còn bị chuyển về anhoi.co, và đăng nhập Google được.
+- Mở `https://www.ahnsocialsquare.site`: trang không còn bị chuyển về anhoi.co, và đăng nhập Google được.
 - Kết nối thử một tài khoản. Upload thử một ảnh.
 - `/review/tiktok` và `/review/youtube` mở được.
 
@@ -53,7 +53,7 @@ của Bluesky.
 - **Bluesky phải kết nối lại.** Client id là URL
   `…/oauth/bluesky/client-metadata.json`, nên đổi domain là đổi client id.
 - **Connector MCP** (Claude, ChatGPT) phải thêm lại với URL
-  `https://www.socialsquare.site/api/mcp`. Token cũ gắn với audience cũ.
+  `https://www.ahnsocialsquare.site/api/mcp`. Token cũ gắn với audience cũ.
   `.mcp.json` trong repo đã đổi sẵn.
 - **Webhook của Meta** (Facebook, Instagram): đổi Callback URL sang domain mới.
   Domain cũ vẫn nhận được webhook (API không bị chuyển hướng), nên không gấp,
@@ -89,8 +89,8 @@ tự deploy lại khi push.
    $env:TARGET_S3_ENDPOINT = '<ENDPOINT>'
    $env:TARGET_S3_ACCESS_KEY_ID = '<ACCESS_KEY_ID>'
    $env:TARGET_S3_SECRET_ACCESS_KEY = '<SECRET_ACCESS_KEY>'
-   # Cả hai domain, vì APP_URL chưa chuyển hẳn sang socialsquare.site (§0)
-   $env:CORS_ORIGINS = 'https://www.socialsquare.site,https://www.anhoi.co'
+   # Cả hai domain, vì APP_URL chưa chuyển hẳn sang ahnsocialsquare.site (§0)
+   $env:CORS_ORIGINS = 'https://www.ahnsocialsquare.site,https://www.anhoi.co'
    node --experimental-strip-types packages/storage/scripts/move-bucket.ts cors
    node --experimental-strip-types packages/storage/scripts/move-bucket.ts check
    ```
@@ -227,7 +227,7 @@ nó chạy song song với việc phát triển, không phụ thuộc gì vào c
 > **Scope cần nộp: `instagram_business_manage_comments`** — production dùng
 > Business Login (đã xác nhận, §1d). Mô tả dưới đây đã là bản cho luồng đó.
 >
-> Nếu sau này bỏ `INSTAGRAM_APP_ID` khỏi production, Social Square lùi về Facebook
+> Nếu sau này bỏ `INSTAGRAM_APP_ID` khỏi production, AHN Social Square lùi về Facebook
 > Login và scope đổi thành `instagram_manage_comments` — lúc đó bỏ hai câu
 > "no Facebook Page is required" và câu về posts/Stories có gắn thẻ.
 
@@ -276,14 +276,14 @@ người duyệt tự bình luận rồi ngồi đợi một bot không tồn t�
 Tiếng Anh, vì review bằng tiếng Anh. **Thay `[LINK]` bằng link thật** trước
 khi nộp — Meta bắt buộc có nó.
 
-> Social Square is a social media management platform used by agencies to operate
+> AHN Social Square is a social media management platform used by agencies to operate
 > accounts on behalf of their client businesses. Each client is an isolated
 > workspace; agency staff are granted access per client, and every action is
 > recorded in an audit log the client can be shown.
 >
 > We request `instagram_business_manage_comments` to read and reply to the
 > public comments left on media that our app published, for Instagram
-> professional accounts whose owners have connected them to Social Square through
+> professional accounts whose owners have connected them to AHN Social Square through
 > Business Login for Instagram.
 >
 > **The problem it solves.** An agency managing ten client brands otherwise has
@@ -318,7 +318,7 @@ khi nộp — Meta bắt buộc có nó.
 > **Why it is necessary.** There is no alternative route: Instagram comments
 > cannot be read or answered without this permission, so without it the inbox
 > cannot include Instagram at all — an agency would see its Facebook comments
-> in Social Square and have to leave the product to answer the Instagram ones.
+> in AHN Social Square and have to leave the product to answer the Instagram ones.
 >
 > **Data handling.** We store the comment text, the time it was posted, and the
 > public username displayed beside it, scoped to the workspace of the client
@@ -340,7 +340,7 @@ khi nộp — Meta bắt buộc có nó.
 >
 > Test post: [LINK]
 >
-> This post was published through Social Square to a connected Instagram
+> This post was published through AHN Social Square to a connected Instagram
 > professional account. Our app only reads comments on media it published
 > itself, so please comment on this specific post rather than another one on
 > the account.
@@ -348,7 +348,7 @@ khi nộp — Meta bắt buộc có nó.
 > 1. Leave a comment on the post above. **Any text works** — our app does not
 >    use trigger keywords or automated replies, so there is no phrase you need
 >    to use. Every comment on the post enters the queue.
-> 2. In the screencast you will see our staff user open **Community** in Social Square,
+> 2. In the screencast you will see our staff user open **Community** in AHN Social Square,
 >    press **Check now** to read the account immediately, and see the comment
 >    appear in the queue within a few seconds.
 > 3. The staff user then types a reply and sends it. The reply appears threaded
@@ -388,16 +388,16 @@ là phạm vi không giải trình được. Đừng xóa đoạn đó để "xi
 **Mô tả để dán vào ô "Hãy mô tả chi tiết…"** (tiếng Anh, vì review bằng
 tiếng Anh):
 
-> Social Square is a social media management platform used by agencies to publish
+> AHN Social Square is a social media management platform used by agencies to publish
 > and manage content on behalf of their client businesses. Each client is an
 > isolated workspace; agency staff are granted access per client, and every
 > publish is recorded in an audit log the client can be shown.
 >
 > We request `instagram_business_content_publish` to publish organic feed
 > content to Instagram professional accounts whose owners have connected them
-> to Social Square through Business Login for Instagram.
+> to AHN Social Square through Business Login for Instagram.
 >
-> **How the permission is used.** Agency staff compose a post in Social Square — a
+> **How the permission is used.** Agency staff compose a post in AHN Social Square — a
 > caption of up to 2,200 characters with up to 30 hashtags, plus either a
 > single image, a single video published as a Reel, or a carousel of 2 to 10
 > images. At the scheduled time we create a media container on the connected
@@ -504,9 +504,9 @@ Cả bốn quyền Instagram **đã gắn sẵn** trên app — không phải th
 > 1. Nó chỉ nằm trong `INSTAGRAM_PUBLISH_SCOPES` — luồng Facebook Login cho
 >    Instagram, mà production không dùng.
 > 2. **Rất có thể ngay cả trên luồng đó cũng không cần.** Docstring ghi đây
->    là bộ mặc định *wizard của Meta tự thêm*, không phải bộ Social Square cần. Và
+>    là bộ mặc định *wizard của Meta tự thêm*, không phải bộ AHN Social Square cần. Và
 >    blurb nói quyền này dùng để quản lý tài sản doanh nghiệp như **tài
->    khoản quảng cáo** — Social Square không có ad account nào.
+>    khoản quảng cáo** — AHN Social Square không có ad account nào.
 >
 >    **Nguồn không thống nhất, nên ghi đúng mức chắc chắn:** bảng chính thức
 >    trong Instagram Platform overview của Meta liệt kê `instagram_basic`,
@@ -589,7 +589,7 @@ Facebook thì các scope `threads_*` đang nằm sai chỗ. Anh xem trên dashbo
 giúp em: danh sách này thuộc app nào?
 
 > `threads_manage_replies` và `threads_read_replies` thì **không cần** — chúng
-> được khai trong code nhưng không bao giờ đưa vào hộp thoại, và Social Square không
+> được khai trong code nhưng không bao giờ đưa vào hộp thoại, và AHN Social Square không
 > đọc hay viết reply trên Threads.
 
 ---
@@ -619,13 +619,13 @@ thì ô mô tả sẽ hiện ra, dán đoạn dưới vào.
 **Mô tả để dán vào ô "Hãy mô tả chi tiết…"** (tiếng Anh, vì review bằng
 tiếng Anh):
 
-> Social Square is a social media management platform used by agencies to publish
+> AHN Social Square is a social media management platform used by agencies to publish
 > and report on content for their client businesses. Each client is an isolated
 > workspace, and every client can be shown the analytics for their own brand.
 >
 > We request `instagram_manage_insights` to retrieve performance metrics for
 > Instagram professional accounts whose owners have explicitly connected them
-> to Social Square, and for the media we published to those accounts.
+> to AHN Social Square, and for the media we published to those accounts.
 >
 > **How the permission is used.** For each published post we read `views`,
 > `reach`, `likes`, `comments`, `saved` and `shares`. At account level we read
@@ -638,7 +638,7 @@ tiếng Anh):
 >
 > **The value it adds.** An agency managing ten client brands otherwise logs
 > into ten Instagram accounts to copy numbers into ten spreadsheets by hand.
-> Social Square puts each client's figures beside the posts that produced them, and the
+> AHN Social Square puts each client's figures beside the posts that produced them, and the
 > client sees their own results in their portal without being given access to
 > anyone else's. Reporting is the deliverable an agency is paid for, and this
 > permission is what makes it accurate rather than retyped.
@@ -658,7 +658,7 @@ tiếng Anh):
 > no analytics at all rather than one missing number.
 >
 > **What we do not do.** We do not read insights for accounts that have not
-> connected to Social Square, and we do not read other businesses' public profiles —
+> connected to AHN Social Square, and we do not read other businesses' public profiles —
 > only the connected account's own. We collect no audience demographic data. We
 > do not use the aggregated, de-identified or anonymised analytics allowance
 > that accompanies this permission: the metrics we read are shown to the client
@@ -751,7 +751,7 @@ Orbit dùng cho **hai việc**:
 > **Blurb cấp quyền đọc dữ liệu người theo dõi: tên, **PSID**, ảnh đại diện.**
 >
 > PSID là mã định danh một con người. Đây là thứ rộng nhất mà bất kỳ quyền
-> nào trong bộ này cấp, và Social Square **không đọc một chứt nào**: không endpoint
+> nào trong bộ này cấp, và AHN Social Square **không đọc một chứt nào**: không endpoint
 > follower nào trong adapter, không bảng nào lưu, không màn hình nào hiển thị.
 > Và vì không xin quyền tin nhắn nên không bao giờ có PSID.
 >
@@ -777,7 +777,7 @@ Metric Orbit thực sự gọi ở cấp Page (`fetchAccountAnalytics` lọc `pa
 >
 > Khai giống nhau cho cả hai là một câu sai — và là loại sai mà người duyệt
 > đối chiếu hai hồ sơ sẽ thấy. Cách viết đúng: đây là **số đếm tổng hợp theo
-> địa điểm** như Meta trả về, không phải dữ liệu cá nhân, và Social Square không
+> địa điểm** như Meta trả về, không phải dữ liệu cá nhân, và AHN Social Square không
 > nhận thông tin về bất kỳ follower cụ thể nào.
 
 **Từ chối:** blurb cấp Insights cho **Trang, ứng dụng và miền web**. Orbit chỉ
@@ -848,7 +848,7 @@ trong sản phẩm.
 
 > **Điểm vận hành — không đưa vào mô tả, nhưng anh cần biết.** Ngoài scope,
 > Meta còn đòi Page token phải đến từ người giữ **task MODERATE** trên Page đó.
-> Đó là cấu hình phía chủ Page, không phải phía Social Square — nên reply có thể bị từ
+> Đó là cấu hình phía chủ Page, không phải phía AHN Social Square — nên reply có thể bị từ
 > chối trên **một Page cụ thể** dù quyền đã được duyệt và các Page khác vẫn chạy.
 > Nếu gặp, xem vai trò của người đã kết nối Page đó trước, đừng đi tìm lỗi scope.
 
@@ -924,7 +924,7 @@ khác nhau — cách chia đúng là **theo nền tảng**.
 | 10 | `Analytics`: số liệu Page và bài | **`read_insights`** |
 
 > Bước 6 không chứng minh quyền nào, nhưng **đó là lý do sản phẩm tồn tại** và
-> là thứ phân biệt Social Square với một bot đăng bài. Mọi mô tả ở §1b–§1g đều nói
+> là thứ phân biệt AHN Social Square với một bot đăng bài. Mọi mô tả ở §1b–§1g đều nói
 > "nothing reaches the platform until the client has approved it" — quay nó
 > là bằng chứng cho câu đó.
 
@@ -954,7 +954,7 @@ khác nhau — cách chia đúng là **theo nền tảng**.
 > Đó là lý do nút đó được làm (**D-104**).
 
 > **Đừng giả vở là bot.** Chữ của Meta giả định một bot trả lời tự động theo từ
-> khoá. Social Square là hộp thư cho người thật, và mô tả ở §1b nói rõ điều đó. Quay
+> khoá. AHN Social Square là hộp thư cho người thật, và mô tả ở §1b nói rõ điều đó. Quay
 > đúng sự thật: một nhân viên đọc và gõ câu trả lời.
 
 ---
@@ -1050,7 +1050,7 @@ cả hai đều gọi API.
 >    `TIKTOK_CLIENT_KEY/SECRET`, `PINTEREST_*`, `LINKEDIN_*`, `INSTAGRAM_*`,
 >    `THREADS_*`, `FACEBOOK_*` hay `BLUESKY_PRIVATE_KEY` khác nhau giữa hai nơi,
 >    nền tảng sẽ từ chối worker. Giờ lỗi này không làm rớt tài khoản nữa, nhưng
->    token sẽ không làm mới được. Log worker sẽ báo *"refused Social Square's own
+>    token sẽ không làm mới được. Log worker sẽ báo *"refused AHN Social Square's own
 >    app credentials"*.
 > 2. **Một worker duy nhất** (mục 4 ở trên). Worker cũ chạy code cũ vẫn hạ cấp
 >    tài khoản theo cách cũ. Code mới không chặn được nó.
@@ -1217,7 +1217,7 @@ Code đã xong, chỉ chờ các bước dưới đây.
    - `RESEND_API_KEY` = key vừa tạo;
    - `EMAIL_FROM` = `socialsquare@ahnmedia.com`, hoặc xóa biến này để dùng mặc
      định. Nếu đang đặt `info@ahnmedia.com` thì phải sửa;
-   - `EMAIL_FROM_NAME` không cần đặt (mặc định `Social Square`).
+   - `EMAIL_FROM_NAME` không cần đặt (mặc định `AHN Social Square`).
 
    Thiếu key ở worker trong khi web có key thì worker sẽ báo lỗi mỗi 2 phút. Hai
    nơi phải giống nhau.
@@ -1230,7 +1230,7 @@ Code đã xong, chỉ chờ các bước dưới đây.
    workspace. Trong app, bật **Incoming Webhooks** → **Add New Webhook to
    Workspace** → chọn kênh (ví dụ `#social-alerts`) → copy URL
    `https://hooks.slack.com/services/…`.
-2. Ở Social Square: Settings → **Notifications** → dán URL → **Connect Slack**.
+2. Ở AHN Social Square: Settings → **Notifications** → dán URL → **Connect Slack**.
    Kênh sẽ nhận một tin chào ngay. Nếu không nhận được, trang sẽ báo lỗi.
 3. Chọn các loại tin muốn gửi: bài đã đăng, đăng lỗi, không xác định được
    kết quả, lịch bị hủy, bị gỡ khỏi lịch, tài khoản cần kết nối lại.
@@ -1255,7 +1255,7 @@ Meta trả "Invalid Scopes" và làm hỏng **toàn bộ** luồng kết nối (
 nếu Orbit xin một quyền mà app chưa có. Chỉ bật sau bước 3 dưới đây.
 
 > **Sửa ghi chú cũ:** mục này trước đây ghi tên quyền là
-> `instagram_manage_messages` vì "Social Square dùng Facebook Login". Sai — production
+> `instagram_manage_messages` vì "AHN Social Square dùng Facebook Login". Sai — production
 > kết nối Instagram bằng **Instagram login** (D-105), nên quyền đúng là
 > **`instagram_business_manage_messages`**.
 
@@ -1269,12 +1269,12 @@ Làm theo đúng thứ tự:
      `instagram_business_manage_messages`. Nếu connect dùng *Facebook Login for
      Business* (`NEXT_PUBLIC_FACEBOOK_CONFIG_ID`), thêm cả vào configuration đó.
    - **Webhook Facebook** (Facebook Login → Webhooks, đối tượng *Page*):
-     - Callback URL: `https://www.socialsquare.site/api/v1/webhooks/facebook`
+     - Callback URL: `https://www.ahnsocialsquare.site/api/v1/webhooks/facebook`
      - Verify token: chuỗi ở bước 2
      - Subscribe fields: `feed`, `messages`, `message_echoes`
    - **Webhook Instagram** (Instagram → API setup with Instagram login →
      Configure webhooks):
-     - Callback URL: `https://www.socialsquare.site/api/v1/webhooks/instagram`
+     - Callback URL: `https://www.ahnsocialsquare.site/api/v1/webhooks/instagram`
      - Verify token: cùng chuỗi đó
      - Fields: `comments`, `messages`
 4. **Bật cờ** `META_MESSAGING_ENABLED=true` trên **cả Vercel và Railway**, deploy.
@@ -1324,22 +1324,22 @@ vẫn chạy độc lập.
 
 **Bản mô tả để nộp** (tiếng Anh). Chỉ dùng sau khi đã quay video tính năng thật:
 
-> Social Square is a social media management platform used by agencies to operate
+> AHN Social Square is a social media management platform used by agencies to operate
 > accounts on behalf of their client businesses. Each client is an isolated
 > workspace; agency staff are granted access per client, and every action is
 > recorded in an audit log.
 >
 > We request `pages_messaging` and `instagram_business_manage_messages` to
 > provide a unified inbox for the Messenger and Instagram Direct conversations
-> of business accounts that have explicitly connected to Social Square, and
+> of business accounts that have explicitly connected to AHN Social Square, and
 > `pages_manage_metadata` to subscribe those Pages to message webhooks so new
 > messages arrive in real time.
 >
 > **How the permissions are used.** When a person messages a connected
-> account, Social Square receives the message by webhook and shows it in the inbox.
+> account, AHN Social Square receives the message by webhook and shows it in the inbox.
 > Staff can assign the conversation to a colleague, mark it handled, and reply
 > as the brand. Replies are sent only in response to the person's own message
-> and only within the platform's messaging window; Social Square never initiates a
+> and only within the platform's messaging window; AHN Social Square never initiates a
 > conversation.
 >
 > **Data handling.** Messages are stored only to render the inbox, scoped to
@@ -1655,7 +1655,7 @@ khác các nền tảng kia, chứ không đẩy cùng một caption đi khắp 
       Railway.
 - [ ] **Register the redirect URI** under *Auth → Authorized redirect URLs*,
       exactly `${APP_URL}/api/v1/social/oauth/linkedin/callback` — on production
-      `https://www.socialsquare.site/api/v1/social/oauth/linkedin/callback`
+      `https://www.ahnsocialsquare.site/api/v1/social/oauth/linkedin/callback`
       (the old `ahn-orbit-web.vercel.app` one no longer matches `APP_URL`).
 - [ ] Make sure whoever connects **holds an admin role on the company page**.
       LinkedIn only offers pages where that person is ADMINISTRATOR,
@@ -1747,7 +1747,7 @@ chọn giùm.
 
 ### 🟡 Cần biết
 
-- **Lỗi "Pinterest has not activated API access for Social Square yet"** = Pinterest
+- **Lỗi "Pinterest has not activated API access for AHN Social Square yet"** = Pinterest
   trả 401 code 3 "consumer type is not supported" cho mọi request: access tier
   của app chưa được kích hoạt (Trial pending / bị từ chối). Kết nối lại **không**
   giúp được; tài khoản được giữ ACTIVE. Cách xử lý: xem Access level trong
@@ -1831,13 +1831,13 @@ giới hạn cho họ.
 - [ ] **Sinh khoá**: `node apps/web/scripts/generate-bluesky-key.mjs` → một dòng
       JWK. Đặt vào `BLUESKY_PRIVATE_KEY` trên **cả** Vercel và Railway. **Giữ
       nguyên khoá**: đổi khoá là mọi tài khoản Bluesky phải kết nối lại.
-- [ ] Worker trên Railway cần **`APP_URL=https://www.socialsquare.site`** — client id của
+- [ ] Worker trên Railway cần **`APP_URL=https://www.ahnsocialsquare.site`** — client id của
       Bluesky dựng từ `APP_URL`, sai là không làm mới được token.
 
 Không có cổng developer, không có app review, không tốn phí. Bluesky nhận diện
-Social Square qua hai địa chỉ công khai (tự phục vụ khi có khoá):
-`https://www.socialsquare.site/oauth/bluesky/client-metadata.json` và
-`https://www.socialsquare.site/oauth/bluesky/jwks.json`.
+AHN Social Square qua hai địa chỉ công khai (tự phục vụ khi có khoá):
+`https://www.ahnsocialsquare.site/oauth/bluesky/client-metadata.json` và
+`https://www.ahnsocialsquare.site/oauth/bluesky/jwks.json`.
 
 ### 🟡 Cần biết
 
@@ -1863,10 +1863,10 @@ Social Square qua hai địa chỉ công khai (tự phục vụ khi có khoá):
 - [ ] **Nạp credit** cho tài khoản developer. X API **tính tiền theo từng
       request**, không có bậc miễn phí cố định: $0.015 một bài, **$0.20 một bài
       có link**, mỗi lần đọc số liệu cũng tính tiền.
-- [ ] **Callback URI**: `https://www.socialsquare.site/api/v1/social/oauth/x/callback`
-      — Website `https://www.socialsquare.site`, Terms
-      `https://www.socialsquare.site/terms-of-service`, Privacy
-      `https://www.socialsquare.site/privacy-policy`.
+- [ ] **Callback URI**: `https://www.ahnsocialsquare.site/api/v1/social/oauth/x/callback`
+      — Website `https://www.ahnsocialsquare.site`, Terms
+      `https://www.ahnsocialsquare.site/terms-of-service`, Privacy
+      `https://www.ahnsocialsquare.site/privacy-policy`.
 - [ ] Đặt `X_CLIENT_ID` / `X_CLIENT_SECRET` trên **cả** Vercel và Railway.
 
 ### 🟡 Cần biết

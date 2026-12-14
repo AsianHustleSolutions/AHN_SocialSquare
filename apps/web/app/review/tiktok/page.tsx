@@ -66,8 +66,8 @@ const SCOPE_USE: Record<string, string> = {
 };
 
 /**
- * The page TikTok's app reviewers use to test Social Square's TikTok
- * integration without a Social Square account. See
+ * The page TikTok's app reviewers use to test AHN Social Square's TikTok
+ * integration without a AHN Social Square account. See
  * `features/tiktok-review/session.ts` for what it stores (nothing) and how it
  * is gated (the access code, entered in the homepage's "TikTok app review"
  * section; without it this page sends the visitor there).

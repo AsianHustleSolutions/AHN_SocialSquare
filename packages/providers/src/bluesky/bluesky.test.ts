@@ -298,7 +298,7 @@ describe('authorization', () => {
     expect(form.get('code_challenge_method')).toBe('S256');
     expect(form.get('scope')).toContain('repo:app.bsky.feed.post');
 
-    // Social Square authenticates itself, with the issuer as audience.
+    // AHN Social Square authenticates itself, with the issuer as audience.
     const assertion = form.get('client_assertion')!;
     expect(decodeJwt(assertion).payload).toMatchObject({
       iss: CLIENT_ID,

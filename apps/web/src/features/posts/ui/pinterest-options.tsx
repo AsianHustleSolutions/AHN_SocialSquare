@@ -23,7 +23,7 @@ import { ApiError, apiRequest } from './api';
  *
  * **Sandbox mode** is the exception. Production boards are not visible in
  * Pinterest's sandbox, so the panel offers to create a secret test board —
- * the only place Social Square ever creates one.
+ * the only place AHN Social Square ever creates one.
  */
 
 export interface PinterestOptions {
@@ -285,7 +285,7 @@ export function PinterestOptionsPanel({
           {!value.boardId ? (
             <p className="text-xs text-warning">
               Until a board is chosen, the post will not publish — Pinterest has no default and AHN
-              Social Square will not pick one for you.
+              AHN Social Square will not pick one for you.
             </p>
           ) : null}
 

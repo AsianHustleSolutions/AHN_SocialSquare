@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * The public half of Social Square's Bluesky client key (D-112).
+ * The public half of AHN Social Square's Bluesky client key (D-112).
  *
  * Authorization servers verify our `private_key_jwt` assertions against this.
  * Only `kty`, `crv`, `x`, `y`, `kid`, `alg` and `use` leave the server: the

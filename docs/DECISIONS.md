@@ -4286,7 +4286,7 @@ anything. Every model call is metered against the organization's AI credits
 
 ## D-109 — AI agents that act for a person, and can never do more than that person
 
-The owner asked for people to be able to run Social Square entirely by
+The owner asked for people to be able to run AHN Social Square entirely by
 chatting with an AI — ideas, drafts, scheduling, publishing, analytics,
 replies — with one condition stated plainly: **nobody may use the chatbot to
 get past their own permissions.** The plan is docs/AGENT-MCP-PLAN.md; the
@@ -4295,11 +4295,11 @@ owner accepted every recommendation in its §15 on 2026-10-30.
 ### Decisions taken with the owner
 
 - **MCP server first, in-app Copilot second.** `/api/mcp` lets Claude, ChatGPT
-  or any MCP client operate Social Square; the client's model does the
+  or any MCP client operate AHN Social Square; the client's model does the
   thinking. The Copilot reuses the same tools later.
 - **Every internal role may use an agent; Clients may not.** Their role still
   limits them, so a Content Creator's agent cannot publish either.
-- **Outward actions always wait for the person**, confirmed in Social Square.
+- **Outward actions always wait for the person**, confirmed in AHN Social Square.
 - Agents never manage the AI Assistant (D-108) or act for portal users in v1.
 
 ### An agent has no rights of its own
@@ -4345,11 +4345,11 @@ and a summary the server wrote from it. The person confirms on
 update (PENDING → EXECUTING), so it runs once; the grant is re-read, so a
 revoked app's actions do not run; the person's rights are resolved again at
 that moment. Elicitation is not used: the server is stateless, and a click in
-Social Square is the one confirmation no client or model can fake.
+AHN Social Square is the one confirmation no client or model can fake.
 
 ### OAuth
 
-Social Square is its own authorization server: dynamic registration, code +
+AHN Social Square is its own authorization server: dynamic registration, code +
 PKCE S256 only, refresh tokens that rotate and revoke the grant on reuse, only
 hashes stored. A grant binds one person, one client, one organization. People
 see and revoke grants in *Connected AI apps*; Owners and Admins see everyone's.
@@ -4369,7 +4369,7 @@ this everywhere" produces at most a card the person rejects.
   Brand Brain and the brand's best posts of the last 90 days.
 - `research_topic` uses Gemini with Google Search grounding; its sources are
   the grounding metadata's, and an answer with none is refused. Only the
-  question leaves Social Square.
+  question leaves AHN Social Square.
 - `suggest_posting_times` is computed, not generated: average interactions by
   weekday and hour, and `NOT_ENOUGH_DATA` under 15 measured posts.
 - `explain_performance` computes the figures; the model only narrates, and a
@@ -4496,7 +4496,7 @@ The owner asked for Bluesky. It is the strictest OAuth in the product and the
 only free API.
 
 **Client identity without a portal.** atproto identifies a client by the URL of
-its metadata document; Social Square serves it at
+its metadata document; AHN Social Square serves it at
 `/oauth/bluesky/client-metadata.json` and the public half of its ES256 key at
 `/oauth/bluesky/jwks.json`, both built from `APP_URL` and
 `BLUESKY_PRIVATE_KEY` by the same functions the adapter uses. Confidential
@@ -4629,7 +4629,7 @@ channels needing attention first; posts on a disconnected channel fail and are
 not retried automatically. It names password changes, revoked access, lost
 admin rights and platform expiry (LinkedIn every 60 days, Facebook user tokens
 about 60 days) as causes. No automatic renewal or pre-expiry warning is
-documented. Social Square already reconnects in place (the staged credential
+documented. AHN Social Square already reconnects in place (the staged credential
 replaces the old one and a `NEEDS_RECONNECT` account returns to `ACTIVE`),
 notifies by email and in the app, and lists broken accounts first. What it
 adds beyond Buffer is renewing tokens before they expire, which is why its
@@ -4866,7 +4866,7 @@ itself (`invalid_grant`). Three things make Google do that here:
    the product's OAuth client, and its Disconnect called
    `oauth2.googleapis.com/revoke`. Google revokes the whole grant between that
    Google account and the client. Testing the page with a Google account whose
-   channel was also connected in Social Square, then pressing Disconnect, killed
+   channel was also connected in AHN Social Square, then pressing Disconnect, killed
    that channel's refresh token. The product's adapter never revokes, for this
    reason. The page now discards its session the same way and links to the
    Google account's third-party connections for anyone who wants the grant gone.
@@ -5323,7 +5323,7 @@ App" (checked 2026-11-17, page dated 2026-08-04):
 - Interactions: *"Users must manually turn on these interaction settings and
   none should be checked by default."*
 
-Social Square is in TikTok's app audit; an unaudited client can only post
+AHN Social Square is in TikTok's app audit; an unaudited client can only post
 privately, and the audit is what checks this UX. Pre-selecting either would
 fail it, and D-086 already treats the privacy choice as the creator's. *Post
 it* (direct post) was already the default and stays so — the guidelines say
@@ -5452,7 +5452,7 @@ same publish twice, and skips a post already marked PUBLISHING. So:
 
 ---
 
-## D-129 — Publishing news goes to Slack, and email comes from Social Square
+## D-129 — Publishing news goes to Slack, and email comes from AHN Social Square
 
 Asked 2026-11-26: post a message to a Slack channel when something important
 happens — a scheduled post went out (with its URL), a schedule was canceled, a
@@ -5492,7 +5492,7 @@ Slack channel. All three are email-worthy.
 - **Configured once per organization** in Settings → Notifications, by whoever
   holds `org:update` (Owner, Admin). That permission is never delegated to an AI
   agent, so an agent cannot point an agency's alerts somewhere else. One
-  platform-wide channel was rejected: Social Square serves more than one agency,
+  platform-wide channel was rejected: AHN Social Square serves more than one agency,
   and it would put every tenant's post titles in front of whoever reads it.
 - **Stored in `Organization.settings.slack`** — no migration. The webhook URL is
   sealed with the credential cipher, bound to the organization (AAD
@@ -5521,10 +5521,10 @@ Slack channel. All three are email-worthy.
   canceled, taken off the schedule, account needs reconnecting. Review traffic
   stays out — it is addressed to individuals.
 
-### Email from Social Square
+### Email from AHN Social Square
 
 `EMAIL_FROM` now defaults to `socialsquare@ahnmedia.com`, and `EMAIL_FROM_NAME`
-(default `Social Square`) makes the sender `Social Square
+(default `AHN Social Square`) makes the sender `AHN Social Square
 <socialsquare@ahnmedia.com>`. Nothing else about email changed: it is still
 written only when `RESEND_API_KEY` is set (D-080), and Resend refuses every
 send until `ahnmedia.com` is verified there. The settings page says whether
