@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE_NAME, ahnPortalUrl } from '@orbit/auth';
 import { Alert, Badge, Card, CardBody, PageHeader, PermissionDenied, Section, cn } from '@orbit/ui';
 import { pageCan, requirePageContext } from '@/server/page-context';
 import { getPlanOverview, type PlanUsage } from '@/features/billing/service';
@@ -11,6 +13,8 @@ import {
   subscriptionStatusLabel,
 } from '@/features/billing/ui/format';
 import { RequestPlanButton, WithdrawPlanRequestButton } from '@/features/billing/ui/plan-actions';
+import { getAhnLinkOverview, toAhnLinkView } from '@/features/billing/ahn-link';
+import { AhnLinkPanel } from '@/features/billing/ui/ahn-link';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,7 +54,12 @@ export default async function PlanPage({ params }: PageProps) {
   }
 
   const canRequest = pageCan(ctx, 'billing:manage');
-  const overview = await getPlanOverview(ctx);
+  const [overview, ahnLink] = await Promise.all([
+    getPlanOverview(ctx),
+    getAhnLinkOverview(ctx, (await cookies()).get(SESSION_COOKIE_NAME)?.value, {
+      withChoices: canRequest,
+    }),
+  ]);
   const pending = overview.pendingRequest;
   const decision = pending ? null : overview.recentDecision;
 
@@ -108,6 +117,20 @@ export default async function PlanPage({ params }: PageProps) {
         >
           {decision.decisionReason ?? 'Contact AHN for details.'}
         </Alert>
+      ) : null}
+
+      {ahnLink.configured ? (
+        <Section
+          title="Billing through AHN"
+          description="An agency linked to an AHN organization is paid for by that organization’s Social Square subscription."
+        >
+          <AhnLinkPanel
+            orgSlug={orgSlug}
+            view={toAhnLinkView(ahnLink)}
+            canManage={canRequest}
+            portalUrl={ahnPortalUrl()}
+          />
+        </Section>
       ) : null}
 
       <Section title="Current plan">

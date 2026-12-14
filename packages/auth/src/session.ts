@@ -1,6 +1,7 @@
 import { serverEnv } from '@orbit/config';
 import { UnauthenticatedError } from '@orbit/core';
 import { logger } from '@orbit/observability';
+import { ahnIdentityProvider, ahnSsoConfigured } from './ahn-provider.js';
 import { devIdentityProvider } from './dev-provider.js';
 import { firebaseIdentityProvider } from './firebase-provider.js';
 import type { IdentityProvider, VerifiedIdentity } from './identity.js';
@@ -28,19 +29,22 @@ export const SESSION_COOKIE_NAME = '__orbit_session';
 
 export function selectIdentityProvider(): IdentityProvider {
   const env = serverEnv();
+  // AHN SSO, once configured, is the only way in (D-131). It comes first so a
+  // Firebase project left configured during the move cannot open a second door.
+  if (ahnSsoConfigured()) return ahnIdentityProvider;
+  if (env.APP_ENV === 'production' || env.NODE_ENV === 'production') {
+    // Production signs in through AHN only — never a silent fall back to Firebase.
+    throw new Error(
+      'AHN SSO is not configured (AHN_ISSUER, AHN_CLIENT_ID, AHN_CLIENT_SECRET); production signs in through AHN only.',
+    );
+  }
   const firebaseConfigured = Boolean(
     env.FIREBASE_PROJECT_ID && env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY,
   );
 
+  // Outside production only: Firebase while the move to AHN is under way, else
+  // the development provider.
   if (firebaseConfigured) return firebaseIdentityProvider;
-
-  if (env.APP_ENV === 'production' || env.NODE_ENV === 'production') {
-    // Never silently degrade to the development provider in production.
-    throw new Error(
-      'Firebase Admin is not configured, and the development identity provider is not permitted in production.',
-    );
-  }
-
   return devIdentityProvider;
 }
 

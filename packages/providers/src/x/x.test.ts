@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { clock, fixedClock, setClock } from '@orbit/core';
 import { runProviderContractTests } from '../contract/contract-tests.js';
-import { XProvider } from './provider.js';
+import { XProvider, xPostUsage } from './provider.js';
 import type { FetchLike } from './client.js';
 import { validateDraft } from '../validation.js';
 import { xCapabilities } from './capabilities.js';
@@ -1158,5 +1158,98 @@ describe('attachments in a thread (D-124)', () => {
     expect(posts[1]?.['media']).toBeUndefined();
     expect(mediaIdsOf(posts[2])).toHaveLength(1);
     expect(posts[2]?.['reply']).toEqual({ in_reply_to_tweet_id: 't-2' });
+  });
+});
+
+describe('metering through AHN (D-132)', () => {
+  function fakeMeter(refuse?: Error) {
+    const calls: Array<{ key: string; items: unknown; postsBefore: number; sent: boolean }> = [];
+    const meter = async <T>(
+      call: { key: string; items: unknown },
+      run: (sent: () => void) => Promise<T>,
+    ): Promise<T> => {
+      const entry = {
+        key: call.key,
+        items: call.items,
+        postsBefore: api.callsTo(/\/2\/tweets$/).length,
+        sent: false,
+      };
+      calls.push(entry);
+      if (refuse) throw refuse;
+      return run(() => {
+        entry.sent = true;
+      });
+    };
+    return { calls, meter };
+  }
+
+  it('counts a post, and a link post when the text carries a link', () => {
+    expect(xPostUsage('Fresh beans in tomorrow.')).toEqual([{ metric: 'x.post', quantity: 1 }]);
+    for (const text of [
+      'Menu: https://client.test/menu',
+      'see www.client.test',
+      'visit client.com',
+    ]) {
+      expect(xPostUsage(text)).toEqual([
+        { metric: 'x.post', quantity: 1 },
+        { metric: 'x.post_link', quantity: 1 },
+      ]);
+    }
+    expect(xPostUsage('Prices up 3.5% e.g. on coffee')).toHaveLength(1);
+  });
+
+  it('wraps the one call X charges for, and marks it sent before it leaves', async () => {
+    const { calls, meter } = fakeMeter();
+    await provider(api).publish(
+      publishContext({
+        draft: {
+          body: 'New menu is live',
+          hashtags: [],
+          mentions: [],
+          media: [],
+          linkUrl: 'https://client.test/menu',
+        },
+        meter,
+      }),
+    );
+
+    expect(calls).toEqual([
+      {
+        key: 'x.post:0',
+        items: [
+          { metric: 'x.post', quantity: 1 },
+          { metric: 'x.post_link', quantity: 1 },
+        ],
+        postsBefore: 0,
+        sent: true,
+      },
+    ]);
+    expect(api.callsTo(/\/2\/tweets$/)).toHaveLength(1);
+  });
+
+  it('counts each part of a thread under its own key', async () => {
+    const { calls, meter } = fakeMeter();
+    const body = Array.from(
+      { length: 14 },
+      (_, i) => `Sentence number ${i + 1} says something useful about the product.`,
+    ).join(' ');
+    let n = 0;
+    api.on(/\/2\/tweets$/, () => ({ status: 201, body: { data: { id: `t-${++n}` } } }), 'POST');
+
+    await provider(api).publish(
+      publishContext({
+        draft: { body, hashtags: [], mentions: [], media: [], thread: true },
+        meter,
+      }),
+    );
+
+    expect(calls.length).toBeGreaterThan(1);
+    expect(calls.map((c) => c.key)).toEqual(calls.map((_, i) => `x.post:${i}`));
+  });
+
+  it('sends nothing when the quota refuses the post', async () => {
+    const { meter } = fakeMeter(new Error('quota'));
+    await expect(provider(api).publish(publishContext({ meter }))).rejects.toThrow('quota');
+    expect(api.callsTo(/\/2\/tweets$/)).toHaveLength(0);
   });
 });

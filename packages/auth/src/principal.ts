@@ -12,6 +12,7 @@ import {
 } from '@orbit/core';
 import { platformDb } from '@orbit/db';
 import { logger } from '@orbit/observability';
+import { assertAhnEntitlement } from './ahn-platform.js';
 import type { VerifiedIdentity } from './identity.js';
 
 /**
@@ -188,6 +189,16 @@ export interface OrganizationSummary {
   timezone: string;
 }
 
+export interface TenantResolutionOptions {
+  /**
+   * Let an agency whose AHN subscription has lapsed through (D-132). Only what
+   * shows the lock and lets the Owner fix it passes this — the plan page, the
+   * locked page and the AHN link routes. Everything else is refused with
+   * `PlanLimitExceededError` (`isAhnLocked`).
+   */
+  allowLocked?: boolean;
+}
+
 /**
  * Resolve the tenant context for a user in one organization.
  *
@@ -195,11 +206,17 @@ export interface OrganizationSummary {
  * resolved and then **cross-checked against the user's memberships**. A user
  * with no active membership gets `NotFoundError`, not `ForbiddenError`: a 403
  * would confirm the organization exists (docs/API.md §1).
+ *
+ * An agency linked to an AHN organization is then checked against that
+ * organization's Social Square subscription, when `AHN_ENFORCE_ENTITLEMENT` is
+ * on (D-132). Platform administrators are not refused: they support locked
+ * agencies.
  */
 export async function resolveTenantContext(
   user: AuthenticatedUser,
   organizationRef: string,
   correlationId: string = newCorrelationId(),
+  options: TenantResolutionOptions = {},
 ): Promise<{ ctx: TenantContext; organization: OrganizationSummary }> {
   const membership = await platformDb.organizationMembership.findFirst({
     where: {
@@ -211,7 +228,9 @@ export async function resolveTenantContext(
     select: {
       role: true,
       status: true,
-      organization: { select: { id: true, name: true, slug: true, timezone: true } },
+      organization: {
+        select: { id: true, name: true, slug: true, timezone: true, ahnOrgId: true },
+      },
     },
   });
 
@@ -237,7 +256,12 @@ export async function resolveTenantContext(
     });
   }
 
-  const organizationId = membership.organization.id;
+  const { ahnOrgId, ...organization } = membership.organization;
+  const organizationId = organization.id;
+
+  if (!options.allowLocked && !user.isPlatformAdmin) {
+    await assertAhnEntitlement({ id: organizationId, ahnOrgId });
+  }
 
   // Workspace and brand grants, read fresh. Never taken from a token claim,
   // which could be up to an hour stale (decision D-004).
@@ -265,7 +289,7 @@ export async function resolveTenantContext(
 
   return {
     ctx: { organizationId, principal, correlationId },
-    organization: membership.organization,
+    organization,
   };
 }
 

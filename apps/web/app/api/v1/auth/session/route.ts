@@ -7,7 +7,9 @@ import {
   readSession,
   resolveUser,
   revokeSessions,
+  selectIdentityProvider,
 } from '@orbit/auth';
+import { currentCorrelationId } from '@orbit/observability';
 import { logger } from '@orbit/observability';
 import { readJsonBody, withPublic } from '@/server/with-auth';
 import { jsonOk } from '@/server/api-response';
@@ -31,6 +33,22 @@ const bodySchema = z.object({
 });
 
 export const POST = withPublic({ name: 'POST /api/v1/auth/session' }, async (request) => {
+  // With AHN SSO there is no token for a browser to bring here: sessions come
+  // from the OAuth callback (D-131). The old door answers 410 rather than 404 so
+  // a stale client tab says why.
+  if (selectIdentityProvider().kind === 'ahn') {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'GONE',
+          message: 'Social Square now signs in with your AHN account.',
+          retryable: false,
+          correlationId: currentCorrelationId(),
+        },
+      },
+      { status: 410 },
+    );
+  }
   // readJsonBody rather than a bare parse, so the "a client may never supply a
   // server-derived field" rule holds uniformly on every route rather than only
   // on tenant-scoped ones. Here such a field would merely be ignored, but a

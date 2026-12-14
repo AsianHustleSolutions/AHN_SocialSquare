@@ -148,6 +148,53 @@ export const serverEnvSchema = z.object({
   CREDENTIAL_ENCRYPTION_KEY_VERSION: z.coerce.number().int().positive().default(1),
   STATE_SIGNING_SECRET: base64Key(32),
 
+  // ── AHN SSO (AHN Ecosystem scope §10.1) — the identity provider once set ───
+  /**
+   * The AHN platform's auth server (Supabase Auth, OAuth 2.1). When `AHN_ISSUER`
+   * has a value, AHN is the only way to sign in — `selectIdentityProvider()`
+   * prefers it over Firebase and the development provider — and production
+   * refuses to start without it (docs/DECISIONS.md D-131).
+   */
+  AHN_ISSUER: optionalUrl,
+  AHN_CLIENT_ID: optionalString,
+  AHN_CLIENT_SECRET: optionalString,
+  /** Where people manage their AHN account, and sign out of every AHN app. */
+  AHN_PORTAL_URL: optionalUrl,
+  /** The platform's data API, for the name and avatar on the AHN profile. */
+  AHN_SUPABASE_URL: optionalUrl,
+  AHN_SUPABASE_PUBLISHABLE_KEY: optionalString,
+  /**
+   * How long a session is trusted before it is checked against AHN again.
+   * Bounds how long a Portal sign-out or a revoked app takes to reach Social
+   * Square. 0 checks on every request.
+   */
+  AHN_SESSION_CHECK_SECONDS: z.coerce.number().int().min(0).max(3600).default(60),
+  /**
+   * Signs the platform events AHN sends to `/api/v1/platform/events` (profile
+   * changes, deleted accounts). Unset: the endpoint answers 404 and AHN retries
+   * until an admin notices. `_PREVIOUS` is accepted too, during a rotation.
+   */
+  AHN_WEBHOOK_SECRET: optionalString,
+  AHN_WEBHOOK_SECRET_PREVIOUS: optionalString,
+  /**
+   * Social Square's app API key for AHN's usage and entitlement API (P-048,
+   * D-132), from AHN staff (Portal → Admin → Apps). With it, X calls made for
+   * an agency linked to an AHN organization are counted against that
+   * organization's monthly quota, and refused past it. Unset: nothing is
+   * counted, and no agency is checked against AHN.
+   */
+  AHN_USAGE_KEY: optionalString.refine(
+    (value) => value === undefined || /^ahn_[a-z0-9_]+_[0-9a-f]{48}$/.test(value),
+    'must be an AHN app API key (ahn_<app>_<48 hex characters>)',
+  ),
+  /**
+   * Lock an agency linked to an AHN organization whose Social Square
+   * subscription has lapsed (AHN scope §10.4, D-132). Off by default, so the
+   * link and the metering can be rolled out before anybody can be locked out.
+   * Needs AHN_USAGE_KEY and AHN_PORTAL_URL.
+   */
+  AHN_ENFORCE_ENTITLEMENT: flag,
+
   // ── Firebase Admin (SRS §51) — server only, never sent to the browser ──────
   FIREBASE_PROJECT_ID: optionalString,
   FIREBASE_CLIENT_EMAIL: z
@@ -487,15 +534,12 @@ export function workerHealthPort(env: ServerEnv = serverEnv()): number {
  * cannot start half-configured.
  */
 const productionRequired = [
-  'FIREBASE_PROJECT_ID',
-  'FIREBASE_CLIENT_EMAIL',
-  'FIREBASE_PRIVATE_KEY',
-  // Without these the server verifies ID tokens nobody can obtain: the browser
-  // has no way to reach Firebase, so sign-in is impossible and the only symptom
-  // is a sign-in page that does nothing.
-  'NEXT_PUBLIC_FIREBASE_API_KEY',
-  'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',
-  'NEXT_PUBLIC_FIREBASE_APP_ID',
+  // Sign-in is AHN SSO in production (D-131); Firebase is no longer used there.
+  'AHN_ISSUER',
+  'AHN_CLIENT_ID',
+  'AHN_CLIENT_SECRET',
+  // Where "manage your account" and "sign out of every app" point.
+  'AHN_PORTAL_URL',
   'FACEBOOK_APP_ID',
   'FACEBOOK_APP_SECRET',
   'SENTRY_DSN',
@@ -523,9 +567,11 @@ const productionRequired = [
  * edge than three unused variables.
  */
 const browserOnlyKeys = [
-  'NEXT_PUBLIC_FIREBASE_API_KEY',
-  'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',
-  'NEXT_PUBLIC_FIREBASE_APP_ID',
+  // The worker signs nobody in (D-131): AHN sign-in is the web app's alone.
+  'AHN_ISSUER',
+  'AHN_CLIENT_ID',
+  'AHN_CLIENT_SECRET',
+  'AHN_PORTAL_URL',
 ] as const satisfies readonly (keyof ServerEnv)[];
 
 /** Same signal `assertWorkerProcess` uses, so the two cannot disagree. */
@@ -614,6 +660,13 @@ export function parseServerEnv(source?: NodeJS.ProcessEnv): ServerEnv {
   }
 
   const env = parsed.data;
+
+  // Enforcing with no way to ask would lock nobody out silently — refuse to start instead.
+  if (env.AHN_ENFORCE_ENTITLEMENT && (!env.AHN_USAGE_KEY || !env.AHN_PORTAL_URL)) {
+    throw new EnvValidationError([
+      'AHN_ENFORCE_ENTITLEMENT: needs AHN_USAGE_KEY and AHN_PORTAL_URL, which say where and how to ask AHN',
+    ]);
+  }
 
   if (env.APP_ENV === 'production') {
     const exempt = isWorkerRole(source ?? process.env)

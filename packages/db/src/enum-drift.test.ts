@@ -85,6 +85,8 @@ describe('tenant discriminator coverage', () => {
       'arrives before a tenant is known; the tenant is resolved through our account mapping',
     AgentClient:
       'an MCP client is software used by people in many organizations; what it may do lives in the tenant-scoped AgentGrant (D-109)',
+    AhnSession:
+      'a sign-in belongs to a person before any organization is resolved, like User (D-131)',
   };
 
   it('every model is either tenant-scoped or explicitly exempt', () => {

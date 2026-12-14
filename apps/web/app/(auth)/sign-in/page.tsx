@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SignInPanel } from '@/features/auth/ui/sign-in-panel';
+import { ahnEntrance } from '@/features/auth/ahn-entrance';
 import { redirectIfSignedIn } from '@/server/home';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sign in' };
 
 interface PageProps {
-  searchParams: Promise<{ next?: string | string[] }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    error?: string | string[];
+    signed_out?: string | string[];
+  }>;
 }
 
 /**
@@ -28,12 +33,16 @@ interface PageProps {
  * organization, so there is no navigation to give them.
  */
 export default async function SignInPage({ searchParams }: PageProps) {
-  const { next } = await searchParams;
+  const params = await searchParams;
+  const { next } = params;
   await redirectIfSignedIn('agency', typeof next === 'string' ? next : undefined);
+  const ahn = ahnEntrance('agency', params);
 
   return (
     <SignInPanel
       entrance="agency"
+      next={ahn.next}
+      notice={ahn.notice}
       eyebrow="Social Square"
       title="Sign in"
       footer={

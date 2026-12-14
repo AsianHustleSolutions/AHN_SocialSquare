@@ -15,7 +15,7 @@ import {
   type Platform,
   type TenantContext,
 } from '@orbit/core';
-import { PUBLISH_WORKER_CAPABILITIES, systemContext } from '@orbit/auth';
+import { PUBLISH_WORKER_CAPABILITIES, ahnMeterFor, systemContext } from '@orbit/auth';
 import { platformDb } from '@orbit/db';
 import type { Prisma } from '@orbit/db';
 import { logger, logError, recordProviderError, recordPublishOutcome } from '@orbit/observability';
@@ -351,6 +351,10 @@ async function attemptPublish(run: ClaimedRun, subject: PublishSubject): Promise
   }, PUBLISH_TIMEOUT_MS);
 
   try {
+    // An agency billed through AHN has its paid calls counted there (D-132).
+    // Keyed by this attempt: a retry is charged only for what it sends again.
+    const meter = await ahnMeterFor(run.organizationId, `publish:${attempt.id}`);
+
     const published = await provider.publish({
       credential: subject.credential,
       account: {
@@ -363,6 +367,7 @@ async function attemptPublish(run: ClaimedRun, subject: PublishSubject): Promise
       contentHash: subject.contentHash,
       correlationId: run.correlationId,
       signal: controller.signal,
+      ...(meter ? { meter } : {}),
       /**
        * A provider handle, written straight through to the row before the
        * adapter makes a call it may not get an answer to.

@@ -147,6 +147,25 @@ export interface PublishMedia {
   peakFrameRate?: number | undefined;
 }
 
+/** One paid provider call, as `PublishContext.meter` counts it (D-132). */
+export interface MeteredCall {
+  /** What the call spends at AHN, e.g. `[{ metric: 'x.post', quantity: 1 }]`. */
+  items: ReadonlyArray<{ metric: string; quantity: number }>;
+  /** Unique within one publish attempt — `x.post:0` for a thread's first post. */
+  key: string;
+}
+
+/**
+ * Counts a paid call against the agency's AHN quota (D-132). `run` calls
+ * `sent()` right before the request leaves: a failure before it is not counted;
+ * one after it is, unless the provider refused the request outright. Throws
+ * `PlanLimitExceededError` — and `run` is never called — past the quota.
+ */
+export type PublishMeter = <T>(
+  call: MeteredCall,
+  run: (sent: () => void) => Promise<T>,
+) => Promise<T>;
+
 export interface PublishContext {
   credential: DecryptedCredential;
   account: { externalId: string; accountType?: string | undefined };
@@ -188,6 +207,12 @@ export interface PublishContext {
    * always safe — an unpublished container is invisible and expires on its own.
    */
   previousRef?: Record<string, unknown> | undefined;
+  /**
+   * Present when the agency is billed through an AHN organization and Social
+   * Square meters its calls (D-132). An adapter whose platform charges per call
+   * wraps exactly the calls that cost money; the rest ignore it.
+   */
+  meter?: PublishMeter | undefined;
 }
 
 export interface PublishResult {

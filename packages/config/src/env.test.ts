@@ -65,11 +65,11 @@ describe('parseServerEnv', () => {
   });
 
   /**
-   * Server-side Firebase alone is the configuration that looks complete and is
-   * not: the server would verify ID tokens the browser has no way to obtain,
-   * and the only symptom is a sign-in page that does nothing (**D-050**).
+   * Production signs in through AHN SSO only (D-131). Firebase credentials, even
+   * complete ones, no longer make a production deploy valid: without AHN there
+   * would be no way in at all.
    */
-  it('refuses server-side Firebase without the browser config in production', () => {
+  it('requires AHN sign-in in production, whatever Firebase holds', () => {
     const err = (() => {
       try {
         parseServerEnv({
@@ -79,6 +79,9 @@ describe('parseServerEnv', () => {
           FIREBASE_PROJECT_ID: 'p',
           FIREBASE_CLIENT_EMAIL: 'a@b.com',
           FIREBASE_PRIVATE_KEY: 'k',
+          NEXT_PUBLIC_FIREBASE_API_KEY: 'web-key',
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: 'p.firebaseapp.com',
+          NEXT_PUBLIC_FIREBASE_APP_ID: '1:1:web:1',
           FACEBOOK_APP_ID: 'id',
           FACEBOOK_APP_SECRET: 'secret',
           SENTRY_DSN: 'https://sentry.example.com/1',
@@ -91,10 +94,38 @@ describe('parseServerEnv', () => {
 
     expect(err).toBeInstanceOf(EnvValidationError);
     expect(err!.issues).toEqual([
-      'NEXT_PUBLIC_FIREBASE_API_KEY: required when APP_ENV=production',
-      'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: required when APP_ENV=production',
-      'NEXT_PUBLIC_FIREBASE_APP_ID: required when APP_ENV=production',
+      'AHN_ISSUER: required when APP_ENV=production',
+      'AHN_CLIENT_ID: required when APP_ENV=production',
+      'AHN_CLIENT_SECRET: required when APP_ENV=production',
+      'AHN_PORTAL_URL: required when APP_ENV=production',
     ]);
+  });
+
+  describe('AHN usage and entitlement (D-132)', () => {
+    const usageKey = 'ahn_social_square_' + 'ab'.repeat(24);
+
+    it('is off unless asked for, and takes an AHN app key', () => {
+      const env = parseServerEnv(valid);
+      expect(env.AHN_ENFORCE_ENTITLEMENT).toBe(false);
+      expect(env.AHN_USAGE_KEY).toBeUndefined();
+      expect(parseServerEnv({ ...valid, AHN_USAGE_KEY: usageKey }).AHN_USAGE_KEY).toBe(usageKey);
+      expect(() => parseServerEnv({ ...valid, AHN_USAGE_KEY: 'sk_live_123' })).toThrow(
+        /AHN_USAGE_KEY: must be an AHN app API key/,
+      );
+    });
+
+    it('refuses to enforce without a way to ask AHN', () => {
+      expect(() => parseServerEnv({ ...valid, AHN_ENFORCE_ENTITLEMENT: 'true' })).toThrow(
+        /AHN_ENFORCE_ENTITLEMENT: needs AHN_USAGE_KEY and AHN_PORTAL_URL/,
+      );
+      const env = parseServerEnv({
+        ...valid,
+        AHN_ENFORCE_ENTITLEMENT: 'true',
+        AHN_USAGE_KEY: usageKey,
+        AHN_PORTAL_URL: 'https://portal.ahn.test',
+      });
+      expect(env.AHN_ENFORCE_ENTITLEMENT).toBe(true);
+    });
   });
 
   describe('S3 endpoint in production (D-118)', () => {
@@ -102,12 +133,10 @@ describe('parseServerEnv', () => {
       ...valid,
       APP_ENV: 'production',
       APP_URL: 'https://orbit.example.com',
-      FIREBASE_PROJECT_ID: 'p',
-      FIREBASE_CLIENT_EMAIL: 'a@b.com',
-      FIREBASE_PRIVATE_KEY: 'k',
-      NEXT_PUBLIC_FIREBASE_API_KEY: 'web-key',
-      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: 'p.firebaseapp.com',
-      NEXT_PUBLIC_FIREBASE_APP_ID: '1:1:web:1',
+      AHN_ISSUER: 'https://ahn.example.com/auth/v1',
+      AHN_CLIENT_ID: 'client-id',
+      AHN_CLIENT_SECRET: 'client-secret',
+      AHN_PORTAL_URL: 'https://ahn.example.com',
       FACEBOOK_APP_ID: 'id',
       FACEBOOK_APP_SECRET: 'secret',
       SENTRY_DSN: 'https://sentry.example.com/1',
@@ -190,39 +219,31 @@ describe('describeEnv', () => {
 });
 
 /**
- * The worker is headless, and was being asked for the browser's Firebase keys.
- *
- * `NEXT_PUBLIC_*` is what a sign-in page needs to reach Firebase from somebody's
- * tab. The worker serves no page, verifies no ID token, and `adminAuth()` is
- * lazy so Firebase is never initialised in that process. Requiring them anyway
- * failed a Railway deploy over three variables the process cannot use — with
- * an error naming them as required, which sends somebody hunting for config a
- * worker was never going to read.
+ * The worker is headless and signs nobody in, so the AHN sign-in settings are
+ * the web app's alone (D-131) — as the browser's Firebase keys were before.
+ * Requiring them would fail a worker deploy over variables it cannot use.
  */
 describe('production requirements by process role', () => {
   const prod = {
     ...valid,
     APP_ENV: 'production',
     APP_URL: 'https://orbit.example.com',
-    FIREBASE_PROJECT_ID: 'p',
-    FIREBASE_CLIENT_EMAIL: 'a@b.com',
-    FIREBASE_PRIVATE_KEY: 'k',
     FACEBOOK_APP_ID: 'id',
     FACEBOOK_APP_SECRET: 'secret',
     SENTRY_DSN: 'https://sentry.example.com/1',
   } satisfies NodeJS.ProcessEnv;
 
-  it('lets the worker boot without the browser Firebase config', () => {
+  it('lets the worker boot without the AHN sign-in settings', () => {
     expect(() => parseServerEnv({ ...prod, ORBIT_ROLE: 'worker' })).not.toThrow();
   });
 
   /** The web app still needs them — the exemption is the worker's alone. */
   it('still refuses the web app without them', () => {
-    expect(() => parseServerEnv(prod)).toThrow(/NEXT_PUBLIC_FIREBASE_API_KEY/);
+    expect(() => parseServerEnv(prod)).toThrow(/AHN_ISSUER/);
   });
 
   /**
-   * The exemption covers exactly the browser keys. Everything else on the
+   * The exemption covers exactly the sign-in keys. Everything else on the
    * production list applies to the worker too: it publishes with the Facebook
    * credentials, and `SENTRY_DSN` is how a failed job is seen at all.
    */
@@ -234,13 +255,6 @@ describe('production requirements by process role', () => {
 
     const { SENTRY_DSN: _dsn, ...noSentry } = prod;
     expect(() => parseServerEnv({ ...noSentry, ORBIT_ROLE: 'worker' })).toThrow(/SENTRY_DSN/);
-
-    // Server-side Firebase stays required for both: it is credentials, not
-    // browser config, and one process diverging on those is a sharper edge.
-    const { FIREBASE_PRIVATE_KEY: _fb, ...noAdmin } = prod;
-    expect(() => parseServerEnv({ ...noAdmin, ORBIT_ROLE: 'worker' })).toThrow(
-      /FIREBASE_PRIVATE_KEY/,
-    );
   });
 });
 

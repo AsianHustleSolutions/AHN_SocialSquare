@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { isAppError, isUserPrincipal, newCorrelationId, type TenantContext } from '@orbit/core';
 import {
   SESSION_COOKIE_NAME,
+  isAhnLocked,
   requireSession,
   resolveTenantContext,
   resolveUser,
@@ -55,7 +56,10 @@ export interface PageContext {
  * already a member of this organization and knows it — so the useful answer is
  * to put them where they belong.
  */
-export async function requirePageContext(organizationRef: string): Promise<PageContext> {
+export async function requirePageContext(
+  organizationRef: string,
+  options: { allowLocked?: boolean } = {},
+): Promise<PageContext> {
   const cookieStore = await cookies();
   const correlationId = newCorrelationId();
 
@@ -69,8 +73,15 @@ export async function requirePageContext(organizationRef: string): Promise<PageC
 
   let resolved: { ctx: TenantContext; organization: OrganizationSummary };
   try {
-    resolved = await resolveTenantContext(user, organizationRef, correlationId);
+    resolved = await resolveTenantContext(user, organizationRef, correlationId, {
+      allowLocked: options.allowLocked ?? false,
+    });
   } catch (error) {
+    // An agency whose AHN subscription has lapsed (D-132) has a page of its own
+    // saying so, outside this layout — which would otherwise refuse it again.
+    if (isAhnLocked(error)) {
+      redirect(`/subscription/${encodeURIComponent(organizationRef)}`);
+    }
     // `resolveTenantContext` answers 404 for both "no such organization" and
     // "not a member" on purpose; either way there is nothing to show here.
     if (isAppError(error) && (error.status === 404 || error.status === 403)) {

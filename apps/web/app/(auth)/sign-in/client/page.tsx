@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SignInPanel } from '@/features/auth/ui/sign-in-panel';
+import { ahnEntrance } from '@/features/auth/ahn-entrance';
 import { redirectIfSignedIn } from '@/server/home';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,11 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Client sign-in' };
 
 interface PageProps {
-  searchParams: Promise<{ next?: string | string[] }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    error?: string | string[];
+    signed_out?: string | string[];
+  }>;
 }
 
 /**
@@ -25,12 +30,16 @@ interface PageProps {
  * with it they reach the portal, which is what they just asked for.
  */
 export default async function ClientSignInPage({ searchParams }: PageProps) {
-  const { next } = await searchParams;
+  const params = await searchParams;
+  const { next } = params;
   await redirectIfSignedIn('portal', typeof next === 'string' ? next : undefined);
+  const ahn = ahnEntrance('portal', params);
 
   return (
     <SignInPanel
       entrance="portal"
+      next={ahn.next}
+      notice={ahn.notice}
       eyebrow="Client portal"
       title="Review your content"
       description="Sign in to see what is waiting for your approval, what is scheduled, and what has gone out."

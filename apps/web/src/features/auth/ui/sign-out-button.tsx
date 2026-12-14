@@ -31,7 +31,9 @@ export function SignOutButton({
     try {
       const response = await fetch('/api/v1/auth/session', { method: 'DELETE' });
       if (!response.ok && response.status !== 204) throw new Error(String(response.status));
-      window.location.assign('/sign-in');
+      // `signed_out` keeps the sign-in page from sending the person straight
+      // back in through AHN single sign-on (D-131).
+      window.location.assign('/sign-in?signed_out=1');
     } catch {
       // The server clears the cookie even for a dead session, so a failure
       // here is the network. Say so rather than pretending it worked.

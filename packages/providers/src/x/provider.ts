@@ -442,10 +442,14 @@ export class XProvider implements SocialProvider {
         ...(progress ? { thread: progress } : {}),
       });
 
-      id = await this.createPost(ctx, {
-        ...(text ? { text } : {}),
-        ...(mediaIds.length > 0 ? { media: { media_ids: mediaIds } } : {}),
-      });
+      id = await this.createPost(
+        ctx,
+        {
+          ...(text ? { text } : {}),
+          ...(mediaIds.length > 0 ? { media: { media_ids: mediaIds } } : {}),
+        },
+        0,
+      );
 
       if (progress) {
         progress = { ...progress, posted: [{ id }] };
@@ -468,11 +472,15 @@ export class XProvider implements SocialProvider {
           const replyMedia = groups[index] ?? [];
           const mediaIds = replyMedia.length > 0 ? await this.uploadAll(ctx, replyMedia) : [];
           return {
-            id: await this.createPost(ctx, {
-              text: part,
-              reply: { in_reply_to_tweet_id: parent.id },
-              ...(mediaIds.length > 0 ? { media: { media_ids: mediaIds } } : {}),
-            }),
+            id: await this.createPost(
+              ctx,
+              {
+                text: part,
+                reply: { in_reply_to_tweet_id: parent.id },
+                ...(mediaIds.length > 0 ? { media: { media_ids: mediaIds } } : {}),
+              },
+              index,
+            ),
           };
         },
         record: (next) => save({ thread: next }),
@@ -491,14 +499,30 @@ export class XProvider implements SocialProvider {
     };
   }
 
-  private async createPost(ctx: PublishContext, json: Record<string, unknown>): Promise<string> {
-    const created = await this.client.request<{ data?: { id?: string; text?: string } }>({
-      path: '/2/tweets',
-      method: 'POST',
-      accessToken: ctx.credential.accessToken,
-      json,
-      ...(ctx.signal ? { signal: ctx.signal } : {}),
-    });
+  /**
+   * One post — the call X charges for. `part` is its place in a thread (0 for
+   * a single post), which keeps each part's AHN reservation apart (D-132).
+   */
+  private async createPost(
+    ctx: PublishContext,
+    json: Record<string, unknown>,
+    part: number,
+  ): Promise<string> {
+    const send = () =>
+      this.client.request<{ data?: { id?: string; text?: string } }>({
+        path: '/2/tweets',
+        method: 'POST',
+        accessToken: ctx.credential.accessToken,
+        json,
+        ...(ctx.signal ? { signal: ctx.signal } : {}),
+      });
+    const text = typeof json['text'] === 'string' ? json['text'] : '';
+    const created = ctx.meter
+      ? await ctx.meter({ items: xPostUsage(text), key: `x.post:${part}` }, (sent) => {
+          sent();
+          return send();
+        })
+      : await send();
 
     const id = created.body.data?.id;
     if (!id) {
@@ -986,6 +1010,22 @@ function readMediaRef(ref: Record<string, unknown> | undefined): MediaRef | unde
     expiresAt,
     ...(strings(mediaKeys) ? { mediaKeys } : {}),
   };
+}
+
+/**
+ * A link, as X would make one: a URL, a `www.` address, or a bare domain under
+ * a common top-level domain. Erring towards "yes" is deliberate — a post with a
+ * link costs X's API far more, and AHN's quota must not under-count it (P-049).
+ */
+const LINK =
+  /(?:https?:\/\/|www\.)\S|\b[a-z0-9][a-z0-9-]*\.(?:com|net|org|io|co|ai|app|dev|me|ly|gg|tv|info|biz|xyz|vn|us|uk)\b/i;
+
+/** What one post spends at AHN: a post, and a link post when it carries a link (P-049). */
+export function xPostUsage(text: string): Array<{ metric: string; quantity: number }> {
+  return [
+    { metric: 'x.post', quantity: 1 },
+    ...(LINK.test(text) ? [{ metric: 'x.post_link', quantity: 1 }] : []),
+  ];
 }
 
 function withoutLinks(text: string): string {

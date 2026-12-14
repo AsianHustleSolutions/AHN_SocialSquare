@@ -5615,6 +5615,171 @@ Meta's code through `normalizeGraphError`.
 
 - **Date:** 2026-11-30 · **Status:** IMPLEMENTED (no migration)
 
+---
+
+## D-131 — People sign in with their AHN account, and nothing else
+
+Social Square joins the AHN ecosystem (AHN Ecosystem scope §10.1, §13 Phase 3):
+one account for every AHN app, managed in the AHN Portal. Social Square keeps
+no credentials and shows no sign-in form of its own.
+
+### What changed
+
+- **AHN is the identity provider.** `selectIdentityProvider()` prefers AHN
+  whenever `AHN_ISSUER` is set; production refuses to start without it
+  (`AHN_ISSUER`, `AHN_CLIENT_ID`, `AHN_CLIENT_SECRET`, `AHN_PORTAL_URL` are
+  `productionRequired`). Firebase and the development provider remain for
+  local work without the platform only.
+- **Sign-in is OAuth 2.1 Authorization Code + PKCE**, through
+  `@ahn/platform-sdk` (vendored as a tarball under `vendor/`). The three
+  entrances (`/sign-in`, `/sign-in/client`, `/sign-in/ops`) send people to AHN
+  at once, unless there is something to say (an error, "you are signed out").
+  `/api/v1/auth/ahn/login` seals state, verifier, nonce and where to go next in
+  a 10-minute cookie scoped to the callback; `/api/v1/auth/ahn/callback`
+  exchanges the code on the server, verifies the token, runs `resolveUser`
+  and sets the session cookie. The browser never holds an AHN token.
+- **The session is an `AhnSession` row.** The cookie carries a random token;
+  its SHA-256 finds the row. The AHN access and refresh tokens are stored
+  encrypted (AES-256-GCM, key derived from `CREDENTIAL_ENCRYPTION_KEY`, the row
+  id as associated data).
+- **Sign-out reaches Social Square.** D-004's promise — sign-out takes effect
+  at once — is kept by asking AHN whether the session still exists at most
+  every `AHN_SESSION_CHECK_SECONDS` (userinfo, or a refresh when the access
+  token is about to expire). A definitive "no" (4xx, or a token that no longer
+  verifies) ends the session; an outage is tolerated until the access token
+  expires, never longer.
+- **People who used Social Square before SSO keep their account.** The AHN
+  user id lands in `User.firebaseUid` (the column now means "identity provider
+  uid"); the first AHN sign-in links the existing row by the verified email.
+- **The old token exchange is gone:** `POST /api/v1/auth/session` answers
+  410 while AHN is the provider.
+
+### Platform events
+
+AHN tells Social Square about changes made elsewhere, on
+`POST /api/v1/platform/events` (`receiveAhnEvent` in `@orbit/auth`):
+
+- `user.updated` — the name, picture or email changed in the Portal; the
+  `User` row and open sessions follow. An address another row holds is left
+  alone (sign-in reconciles).
+- `user.deleted` — the AHN account is gone: its sessions end, and the `User`
+  row is soft-deleted and stripped of name, picture, email and uid, so a new
+  AHN account with the same address starts afresh. Their work stays with the
+  organizations it belongs to.
+- `member.*` concern AHN organizations' members, which are not mapped onto
+  Social Square's agency memberships; they are acknowledged.
+- `subscription.changed` drops the cached entitlement of an agency linked to
+  that AHN organization (**D-132**).
+
+Each delivery is signed (`ahn-signature: t=…,v1=HMAC-SHA256(t + "." + raw
+body)`) with `AHN_WEBHOOK_SECRET` (`AHN_WEBHOOK_SECRET_PREVIOUS` too, during a
+rotation) and verified before anything is parsed; older than five minutes is
+refused. AHN delivers at least once and in order per person, and both handlers
+are idempotent. Unset secret: the endpoint answers 404 and AHN keeps retrying.
+
+### Consequences
+
+- Name, picture and email are edited in the AHN Portal, not here.
+- Social Square's own platform admin flag (`isPlatformAdmin`) is unchanged and
+  still set only by a deliberate database change (docs/RBAC.md §1 rule 2).
+- Verified by unit tests (`session.test.ts`, `env.test.ts`, `registry.test.ts`),
+  the integration test `ahn-events.integration.test.ts`, and the AHN platform's
+  end-to-end suite against this app running locally (sign-in from the AHN
+  launcher, the client entrance, Portal sign-out ending the session, no sign-in
+  form left, a Portal name change arriving as an event).
+
+- **Date:** 2026-12-05 · **Status:** IMPLEMENTED locally on `feat/ahn-sso` (migration `20261205000000_ahn_sessions`) — not deployed
+
+---
+
+## D-132 — An agency can be billed through an AHN organization, and its X posts count against that organization's quota
+
+The AHN platform sells Social Square to **AHN organizations**; Social Square's
+own tenant is the **agency** (`Organization`). The two were not connected, so
+an AHN subscription could not pay for an agency, and nothing stopped one agency
+from running up X's per-post bill (AHN scope §10.4, §10.7; platform P-033,
+P-047…P-053).
+
+### What changed
+
+- **`Organization.ahnOrgId`** (unique, nullable; migration
+  `20261208000000_ahn_org_link`) names the AHN organization that pays for the
+  agency. One AHN organization pays for one agency at most.
+- **The Owner links it** — Plan page → *Billing through AHN*, or
+  `PUT /api/v1/orgs/{orgSlug}/billing/ahn-link` `{ ahnOrgId }`
+  (`billing:manage`). Who may link is asked **of AHN, as the person**: their
+  stored AHN access token calls the platform's `my_organizations`, and only an
+  organization they own or administer *at AHN* is accepted. The request body
+  is never believed. Moving to another such organization is the same call.
+  Audited (`organization.ahn_linked`).
+- **Only a platform administrator unlinks** —
+  `DELETE /api/v1/admin/organizations/{organizationId}/ahn-link` `{ reason }`
+  (`admin:change_plan`), the reason on the agency's audit trail
+  (`organization.ahn_unlinked`). An Owner who could unlink could step out of a
+  lapsed subscription's lock, back onto the unbilled D-116 plan, at will.
+- **Entitlement** — with `AHN_ENFORCE_ENTITLEMENT=true`, `resolveTenantContext`
+  asks AHN (`GET /api/v1/entitlements` with Social Square's app key
+  `AHN_USAGE_KEY`, cached under a minute by the SDK) whether a *linked*
+  agency's subscription is in force (trial, active, grace). A locked one is
+  refused with `PLAN_LIMIT_EXCEEDED` (`isAhnLocked`) on every page and route,
+  and pages send it to `/subscription/{orgSlug}`, outside the organization
+  layout, which says why and — to the Owner — offers the link panel and the AHN
+  Portal. Only that page, the Plan page's API and the link route pass
+  `allowLocked`. Platform administrators are not refused. An unlinked agency
+  is never asked about. **Open on an outage:** AHN being unreachable must not
+  lock every agency out; it is logged.
+- **Metering** — with `AHN_USAGE_KEY` set, the publishing engine gives the
+  provider a `meter` for a linked agency (`ahnMeterFor`, keyed
+  `orbit:publish:{attemptId}:…`). The X adapter wraps the one call X charges
+  for, `POST /2/tweets`, once per post and per thread part (`x.post:{part}`):
+  `x.post` 1, plus `x.post_link` 1 when the text carries a link (P-049; a URL,
+  `www.`, or a bare domain under a common TLD — erring towards "yes"). The
+  reservation is made before the call and committed after it; released if the
+  call never left; committed at zero when X refused it outright (validation,
+  permission, authentication, rate limit, media); committed in full when the
+  answer was lost. **Closed on an outage:** AHN unreachable is a retryable
+  `PROVIDER_UNAVAILABLE` (platform `AHN`), so a post is retried, never sent
+  uncounted. Over the quota — the organization's (`ahn_quota_exceeded`) or
+  AHN's platform cap (`ahn_platform_cap`) — is a non-retryable
+  `PLAN_LIMIT_EXCEEDED` and nothing is sent; a thread stops where it is, with
+  its progress recorded as before (D-124).
+- **`subscription.changed`** for `social-square` drops the cached answer for
+  that AHN organization, so a renewal or a lapse is felt at once in the process
+  that received it (other processes within the cache's minute).
+
+### Why these choices
+
+- **Unlinked agencies are untouched.** Every existing agency keeps the D-116
+  plan until its Owner links one; enforcement can then be switched on without
+  locking anybody out on deploy. Requiring a link for every agency is a later,
+  separate cutover.
+- **Per attempt, not per post, idempotency.** A reservation key reused across
+  retries would be *replayed* — and a replayed reservation that was already
+  settled cannot count the post the retry sends. Keyed by the attempt, a retry
+  is charged only for what it actually sends again; the engine's thread
+  progress keeps it from re-sending what went out.
+- **Fail open for access, closed for spend.** Locking every agency during an
+  AHN outage is worse than a minute of grace; sending paid posts uncounted is
+  exactly the bill this exists to cap.
+
+### Not done (yet)
+
+- The member a post is counted for (`user_id` on the reservation) is not sent:
+  AHN's usage report shows these rows without a member.
+- `x.read` (analytics reads) is not metered; analytics polling is the next
+  candidate.
+- Trials are per AHN organization; a person creating AHN organizations to
+  collect trials is the platform's to police.
+
+- Verified by unit tests (`ahn-platform.test.ts`, `x.test.ts` "metering through
+  AHN", `env.test.ts`) and `ahn-link.integration.test.ts` (the gate on pages'
+  and routes' path, linking as an AHN owner/admin only, one agency per AHN
+  organization, unlinking by staff with a reason).
+
+- **Date:** 2026-12-08 · **Status:** IMPLEMENTED locally on `feat/ahn-sso` (migration `20261208000000_ahn_org_link`) — not deployed
+
+---
+
 ## Known residual gaps
 
 **User references are not tenant-enforceable at the database level.** A `Post`

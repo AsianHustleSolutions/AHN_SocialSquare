@@ -168,6 +168,9 @@ importers:
 
   packages/auth:
     dependencies:
+      '@ahn/platform-sdk':
+        specifier: file:../../vendor/ahn-platform-sdk-0.3.0.tgz
+        version: file:vendor/ahn-platform-sdk-0.3.0.tgz
       '@orbit/config':
         specifier: workspace:*
         version: link:../config
@@ -325,6 +328,10 @@ importers:
         version: 19.2.4(@types/react@19.2.18)
 
 packages:
+
+  '@ahn/platform-sdk@file:vendor/ahn-platform-sdk-0.3.0.tgz':
+    resolution: {integrity: sha512-Nt8XmkVqH3BGOmILbkpm3m6EzLVXA2TknMTR/x4M8lBrgrRNy/psvrARapWAuUBhkFCCiSfb9ww608hVt+vRjA==, tarball: file:vendor/ahn-platform-sdk-0.3.0.tgz}
+    version: 0.3.0
 
   '@alloc/quick-lru@5.2.0':
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
@@ -2458,6 +2465,9 @@ packages:
   jose@4.15.9:
     resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
 
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
+
   js-yaml@4.3.1:
     resolution: {integrity: sha512-CY6crGq313MX8GkwvB7tzgp99vjQxY1++5y10/BKN/GUfHqWaOGQMNZkBvqSzsZKWk/ijwHlWzzkLulsGHhjWQ==}
     hasBin: true
@@ -3437,6 +3447,10 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@ahn/platform-sdk@file:vendor/ahn-platform-sdk-0.3.0.tgz':
+    dependencies:
+      jose: 6.2.19
 
   '@alloc/quick-lru@5.2.0': {}
 
@@ -5860,6 +5874,8 @@ snapshots:
   jiti@2.7.0: {}
 
   jose@4.15.9: {}
+
+  jose@6.2.19: {}
 
   js-yaml@4.3.1:
     dependencies:

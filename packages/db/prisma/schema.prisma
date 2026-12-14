@@ -336,6 +336,11 @@ model Organization {
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @db.Timestamptz(3)
   deletedAt DateTime? @db.Timestamptz(3)
+  /// The AHN organization this agency is billed through (AHN scope §10.4, P-033, D-132). Set by
+  /// the Owner, who must be an owner or admin of that AHN organization too; cleared only by a
+  /// platform administrator. Null: the agency keeps the Social Square plan of D-116.
+  ahnOrgId    String?   @unique @db.Uuid
+  ahnLinkedAt DateTime? @db.Timestamptz(3)
 
   memberships             OrganizationMembership[]
   workspaces              Workspace[]
@@ -1703,4 +1708,32 @@ model WebhookEvent {
 
   @@unique([provider, externalEventId])
   @@index([processedAt])
+}
+
+/// A sign-in through AHN SSO (AHN Ecosystem scope §10.1, D-131). Not tenant-scoped:
+/// it belongs to a person, before any organization is resolved.
+///
+/// The session cookie carries a random token; only its SHA-256 is stored here, so
+/// a copy of this table cannot be replayed as a cookie. The AHN tokens are kept
+/// encrypted and tie this session to the AHN one: a Portal sign-out, a revoked
+/// app or a suspended account ends it at the next check.
+model AhnSession {
+  id                 String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tokenHash          String    @unique
+  /// The AHN account (platform user id). Matches `User.firebaseUid` once linked.
+  platformUserId     String    @db.Uuid
+  email              String
+  name               String?
+  avatarUrl          String?
+  platformSessionId  String?   @db.Uuid
+  accessTokenCipher  String
+  refreshTokenCipher String?
+  accessExpiresAt    DateTime  @db.Timestamptz(3)
+  checkedAt          DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt          DateTime? @db.Timestamptz(3)
+  expiresAt          DateTime  @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([platformUserId])
+  @@index([expiresAt])
 }

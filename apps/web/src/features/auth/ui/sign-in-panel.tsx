@@ -1,7 +1,15 @@
 import { Suspense } from 'react';
 import { serverEnv } from '@orbit/config';
-import { selectIdentityProvider } from '@orbit/auth';
-import { Card, CardBody, CardHeader, CardTitle, Loading, PageHeader } from '@orbit/ui';
+import { ahnPortalUrl, selectIdentityProvider } from '@orbit/auth';
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  CardTitle,
+  Loading,
+  PageHeader,
+  buttonClassName,
+} from '@orbit/ui';
 import type { Entrance } from '@/features/navigation/home';
 import { SignInForm } from './sign-in-form';
 import { GoogleSignInButton } from './google-sign-in-button';
@@ -42,11 +50,48 @@ export interface SignInPanelProps {
   description?: string | undefined;
   /** Shown under the card — a way across to another entrance. */
   footer?: React.ReactNode;
+  /** Passed through AHN sign-in to `/continue`. */
+  next?: string | undefined;
+  /** `?error=` from a failed AHN sign-in, or `signed_out` after signing out. */
+  notice?: 'denied' | 'expired' | 'failed' | 'signed_out' | undefined;
 }
 
-export function SignInPanel({ entrance, eyebrow, title, description, footer }: SignInPanelProps) {
+const AHN_NOTICES = {
+  denied: 'You chose not to let Social Square use your AHN account.',
+  expired: 'That sign-in took too long. Please try again.',
+  failed: 'Sign-in did not complete. Please try again.',
+  signed_out: 'You are signed out of Social Square.',
+} as const;
+
+export function ahnLoginHref(entrance: Entrance, next?: string | undefined): string {
+  const params = new URLSearchParams({ entrance });
+  if (next) params.set('next', next);
+  return `/api/v1/auth/ahn/login?${params.toString()}`;
+}
+
+export function SignInPanel({
+  entrance,
+  eyebrow,
+  title,
+  description,
+  footer,
+  next,
+  notice,
+}: SignInPanelProps) {
   const env = serverEnv();
   const provider = selectIdentityProvider();
+  if (provider.kind === 'ahn') {
+    return (
+      <AhnSignIn
+        entrance={entrance}
+        eyebrow={eyebrow}
+        title={title}
+        footer={footer}
+        next={next}
+        notice={notice}
+      />
+    );
+  }
 
   const firebaseWebConfig =
     provider.kind === 'firebase' &&
@@ -131,5 +176,63 @@ function MissingWebConfig() {
         Your apps → Web app.
       </p>
     </div>
+  );
+}
+
+/**
+ * Sign-in with AHN (D-131): Social Square has no form of its own. A signed-out
+ * visitor with a valid Portal session never sees this — the page redirects to
+ * AHN and back — so it renders only after an error or an explicit sign-out,
+ * where bouncing straight back in would be wrong.
+ */
+function AhnSignIn({
+  entrance,
+  eyebrow,
+  title,
+  footer,
+  next,
+  notice,
+}: Pick<SignInPanelProps, 'entrance' | 'eyebrow' | 'title' | 'footer' | 'next' | 'notice'>) {
+  const portalUrl = ahnPortalUrl();
+  return (
+    <main id="main" className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-16">
+      <PageHeader
+        eyebrow={eyebrow}
+        title={title}
+        description="Social Square uses your AHN account — the same one as Renwu and the other AHN apps."
+      />
+      <Card className="mt-8">
+        <CardBody>
+          <div className="space-y-4">
+            {notice ? (
+              <p
+                role={notice === 'signed_out' ? 'status' : 'alert'}
+                data-testid="ahn-notice"
+                className="text-sm text-ink-muted"
+              >
+                {AHN_NOTICES[notice]}
+              </p>
+            ) : null}
+            <a
+              href={ahnLoginHref(entrance, next)}
+              data-testid="ahn-sign-in"
+              className={buttonClassName({ className: 'w-full' })}
+            >
+              Sign in with AHN
+            </a>
+            {notice === 'signed_out' && portalUrl ? (
+              <p className="text-sm text-ink-muted">
+                Still signed in to other AHN apps?{' '}
+                <a href={portalUrl} className="font-medium text-accent hover:underline">
+                  Sign out of everything in the AHN Portal
+                </a>
+                .
+              </p>
+            ) : null}
+          </div>
+        </CardBody>
+      </Card>
+      {footer ? <div className="mt-6 text-sm text-ink-muted">{footer}</div> : null}
+    </main>
   );
 }

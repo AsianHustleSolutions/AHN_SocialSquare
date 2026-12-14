@@ -70,6 +70,12 @@ export interface TenantRouteOptions<P> {
   }) => Promise<ResourceScope> | ResourceScope;
   /** Route name for logs. Defaults to the request pathname. */
   name?: string;
+  /**
+   * Serve an agency whose AHN subscription has lapsed (D-132). Only for the
+   * routes that let the Owner see and fix the link; everything else answers
+   * `PLAN_LIMIT_EXCEEDED` for such an agency.
+   */
+  allowLocked?: boolean;
 }
 
 /** Name of the path segment carrying the organization id or slug. */
@@ -183,7 +189,9 @@ export function withAuth<P extends Record<string, string>>(
           });
         }
 
-        const resolved = await resolveTenantContext(user, organizationRef, correlationId);
+        const resolved = await resolveTenantContext(user, organizationRef, correlationId, {
+          allowLocked: options.allowLocked ?? false,
+        });
         const { organization } = resolved;
         const ctx = agent ? delegate(resolved.ctx, agent, route) : resolved.ctx;
 

@@ -24,7 +24,7 @@ export interface VerifiedIdentity {
 }
 
 export interface IdentityProvider {
-  readonly kind: 'firebase' | 'development';
+  readonly kind: 'ahn' | 'firebase' | 'development';
 
   /** Verify a client-issued ID token. Throws `UnauthenticatedError` if invalid. */
   verifyIdToken(idToken: string): Promise<VerifiedIdentity>;
