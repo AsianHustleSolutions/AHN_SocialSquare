@@ -734,7 +734,7 @@ export class YouTubeProvider implements SocialProvider {
     throw toAppError('YOUTUBE', {
       kind: 'VALIDATION',
       message: 'Channel analytics need the YouTube Analytics API, which is not built',
-      userMessage: 'Social Square does not collect channel-level YouTube figures yet.',
+      userMessage: 'AHN Social Square does not collect channel-level YouTube figures yet.',
     });
   }
 

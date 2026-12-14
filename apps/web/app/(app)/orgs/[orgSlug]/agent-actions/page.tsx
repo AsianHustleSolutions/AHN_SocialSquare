@@ -36,7 +36,7 @@ export default async function AgentActionsPage({ params, searchParams }: PagePro
         {!enabled ? (
           <Empty
             title="AI agents are not enabled for this organization"
-            description="Ask Social Square to turn them on."
+            description="Ask AHN Social Square to turn them on."
           />
         ) : actions.length === 0 ? (
           <Empty

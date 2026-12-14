@@ -4,8 +4,8 @@ import { formatSender } from './mailer.js';
 /** The From line an inbox shows (D-129). It ends up in a header, so it is careful. */
 describe('the sender', () => {
   it('shows the product name beside the address', () => {
-    expect(formatSender('Social Square', 'socialsquare@ahnmedia.com')).toBe(
-      'Social Square <socialsquare@ahnmedia.com>',
+    expect(formatSender('AHN Social Square', 'socialsquare@ahnmedia.com')).toBe(
+      'AHN Social Square <socialsquare@ahnmedia.com>',
     );
   });
 
@@ -20,6 +20,6 @@ describe('the sender', () => {
   });
 
   it('cannot start a second header', () => {
-    expect(formatSender('Social Square\r\nBcc: x@evil.test', 'a@b.co')).not.toMatch(/[\r\n]/);
+    expect(formatSender('AHN Social Square\r\nBcc: x@evil.test', 'a@b.co')).not.toMatch(/[\r\n]/);
   });
 });

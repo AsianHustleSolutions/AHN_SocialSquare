@@ -77,7 +77,7 @@ export default async function NotificationSettingsPage({ params }: PageProps) {
               <span className="font-medium text-ink">
                 {env.EMAIL_FROM_NAME} &lt;{env.EMAIL_FROM}&gt;
               </span>{' '}
-              to each person’s own address. Everything is also in the bell in Social Square.
+              to each person’s own address. Everything is also in the bell in AHN Social Square.
             </p>
 
             <ul className="list-disc space-y-1 pl-5">

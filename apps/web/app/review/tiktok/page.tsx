@@ -118,17 +118,17 @@ export default async function TikTokReviewPage({ searchParams }: PageProps) {
     <main id="main" className="mx-auto max-w-3xl px-6 py-16">
       <header className="mb-10">
         <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">
-          Social Square
+          AHN Social Square
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-ink">
           TikTok integration — app review
         </h1>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-ink-secondary">
-          Social Square is a social media management platform. Agencies use it to schedule and
+          AHN Social Square is a social media management platform. Agencies use it to schedule and
           publish content to their clients’ accounts. This page lets the TikTok review team exercise
           exactly the TikTok integration our customers use — Login Kit and the Content Posting API
-          (Direct Post) — without creating a Social Square account. It requests the same scopes as
-          the product, stores nothing, and revokes access when you press Disconnect.
+          (Direct Post) — without creating a AHN Social Square account. It requests the same scopes
+          as the product, stores nothing, and revokes access when you press Disconnect.
         </p>
       </header>
 
@@ -187,8 +187,8 @@ export default async function TikTokReviewPage({ searchParams }: PageProps) {
             ))}
           </ul>
           <P>
-            Social Square does not request <code className="font-mono">user.info.stats</code> or any
-            other scope. Nothing is ever posted without a person creating it and pressing Post.
+            AHN Social Square does not request <code className="font-mono">user.info.stats</code> or
+            any other scope. Nothing is ever posted without a person creating it and pressing Post.
           </P>
         </Section>
 
@@ -237,8 +237,8 @@ export default async function TikTokReviewPage({ searchParams }: PageProps) {
 
             <Section title="Step 3 — Post a video (video.publish)">
               <P>
-                This is how Social Square publishes a scheduled TikTok video: Direct Post, using the
-                creator’s current options from TikTok. Use any short clip under{' '}
+                This is how AHN Social Square publishes a scheduled TikTok video: Direct Post, using
+                the creator’s current options from TikTok. Use any short clip under{' '}
                 {TIKTOK_REVIEW_MAX_UPLOAD_BYTES / 1024 / 1024} MB. While the app is under review,
                 TikTok only allows posting as “Only me”.
               </P>
@@ -255,9 +255,9 @@ export default async function TikTokReviewPage({ searchParams }: PageProps) {
 
             <Section title="Step 4 — Send to TikTok to finish there (video.upload)">
               <P>
-                The other way Social Square can hand a video to TikTok: it lands in the account’s
-                TikTok inbox, and the creator writes the caption, chooses the settings and posts it
-                in TikTok’s own editor. No caption or privacy is sent from here.
+                The other way AHN Social Square can hand a video to TikTok: it lands in the
+                account’s TikTok inbox, and the creator writes the caption, chooses the settings and
+                posts it in TikTok’s own editor. No caption or privacy is sent from here.
               </P>
               <form
                 method="post"
@@ -315,7 +315,9 @@ export default async function TikTokReviewPage({ searchParams }: PageProps) {
             </Section>
 
             <Section title="Step 6 — Disconnect">
-              <P>Revokes Social Square’s access with TikTok, as Disconnect does in the product.</P>
+              <P>
+                Revokes AHN Social Square’s access with TikTok, as Disconnect does in the product.
+              </P>
               <Disconnect />
             </Section>
           </>

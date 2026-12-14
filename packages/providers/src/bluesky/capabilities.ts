@@ -152,7 +152,7 @@ export function blueskyClientMetadata(appUrl: string): Record<string, unknown> {
   const base = appUrl.replace(/\/$/, '');
   return {
     client_id: blueskyClientId(base),
-    client_name: 'Social Square',
+    client_name: 'AHN Social Square',
     client_uri: base,
     logo_uri: `${base}/brand/social-square-icon-512.png`,
     tos_uri: `${base}/terms-of-service`,

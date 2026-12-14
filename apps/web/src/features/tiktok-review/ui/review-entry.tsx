@@ -24,9 +24,9 @@ export function TikTokReviewEntry({ error }: { error: string | null }) {
             Test the TikTok integration
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-            Try Social Square’s TikTok integration — Login Kit and the Content Posting API (Direct
-            Post) — without creating a Social Square account. It requests the same scopes as the
-            product: <code className="font-mono">user.info.basic</code>,{' '}
+            Try AHN Social Square’s TikTok integration — Login Kit and the Content Posting API
+            (Direct Post) — without creating a AHN Social Square account. It requests the same
+            scopes as the product: <code className="font-mono">user.info.basic</code>,{' '}
             <code className="font-mono">user.info.profile</code>,{' '}
             <code className="font-mono">video.publish</code>,{' '}
             <code className="font-mono">video.upload</code> and{' '}

@@ -153,7 +153,7 @@ export function assertAgentConfirmed(ctx: TenantContext, action: string): void {
   if (!delegation || delegation.confirmedActionId) return;
 
   throw new ForbiddenError(`Agent action needs confirmation: ${action}`, {
-    userMessage: 'This needs your confirmation in Social Square before it is sent.',
+    userMessage: 'This needs your confirmation in AHN Social Square before it is sent.',
     context: {
       action,
       reason: 'AGENT_CONFIRMATION_REQUIRED',

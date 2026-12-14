@@ -84,7 +84,7 @@ function isAppAccessRefusal(status: number, body: PinterestErrorBody): boolean {
 }
 
 const APP_ACCESS_MESSAGE =
-  'Pinterest has not activated API access for Social Square yet, so it refuses every request. Reconnecting will not help; an administrator needs to resolve the app’s access level with Pinterest.';
+  'Pinterest has not activated API access for AHN Social Square yet, so it refuses every request. Reconnecting will not help; an administrator needs to resolve the app’s access level with Pinterest.';
 
 export class PinterestClient {
   private readonly baseUrl: string;

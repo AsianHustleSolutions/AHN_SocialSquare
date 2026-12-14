@@ -41,7 +41,7 @@ export default async function OpsSignInPage({ searchParams }: PageProps) {
       entrance="ops"
       eyebrow="Platform operations"
       title="Operations sign-in"
-      description="For the team running Social Square itself. Signing in here does not grant access — it only asks to land on operations."
+      description="For the team running AHN Social Square itself. Signing in here does not grant access — it only asks to land on operations."
     />
   );
 }

@@ -139,7 +139,8 @@ export function settleRenewal(
   throw new ProviderUnavailableError(
     `The ${platform} credential has expired and could not be renewed just now`,
     {
-      userMessage: 'The connection could not be renewed just now. Social Square will try again.',
+      userMessage:
+        'The connection could not be renewed just now. AHN Social Square will try again.',
       context: {
         platform,
         credentialRenewal: 'FAILED',

@@ -89,7 +89,7 @@ export function DisconnectButton({
         onClose={() => setOpen(false)}
         onConfirm={disconnect}
         title={`Disconnect ${accountName}?`}
-        description={`Social Square will stop publishing to this ${platform.toLowerCase()} account.`}
+        description={`AHN Social Square will stop publishing to this ${platform.toLowerCase()} account.`}
         confirmLabel="Disconnect"
         tone="danger"
       >
@@ -100,7 +100,7 @@ export function DisconnectButton({
           </li>
           <li>Posts already published stay where they are, and keep their analytics.</li>
           <li>
-            Anything still scheduled to this account has to be cancelled or rescheduled first —
+            Anything still scheduled to this account has to be cancelled or rescheduled first — AHN
             Social Square will say so rather than quietly dropping it.
           </li>
         </ul>

@@ -38,13 +38,13 @@ const SCOPES: Array<{ scope: string; label: string; detail: string }> = [
     scope: 'workflow',
     label: 'Publish and schedule',
     detail:
-      'Prepare scheduling, publishing, approvals and sending to clients. Each one waits for your confirmation in Social Square.',
+      'Prepare scheduling, publishing, approvals and sending to clients. Each one waits for your confirmation in AHN Social Square.',
   },
   {
     scope: 'engagement',
     label: 'Inbox and comments',
     detail:
-      'Read private messages and comments, draft replies. Every reply waits for your confirmation in Social Square.',
+      'Read private messages and comments, draft replies. Every reply waits for your confirmation in AHN Social Square.',
   },
 ];
 
@@ -97,7 +97,7 @@ export default async function AuthorizePage({ searchParams }: PageProps) {
 
   return (
     <Shell>
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Social Square</p>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">AHN Social Square</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">
         Allow “{request.clientName}” to act for you?
       </h1>

@@ -40,7 +40,7 @@ export default async function CopilotPage({ params, searchParams }: PageProps) {
             }
             description={
               availability.reason === 'NOT_ENABLED'
-                ? 'Ask Social Square to turn them on.'
+                ? 'Ask AHN Social Square to turn them on.'
                 : 'No AI model is configured. Meanwhile you can connect Claude or ChatGPT in Connected AI apps.'
             }
           />

@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
  */
 
 export const metadata: Metadata = {
-  title: { absolute: 'Social Square — social media management for agencies' },
+  title: { absolute: 'AHN Social Square — social media management for agencies' },
   description:
     'Plan, create, approve, schedule and publish social content for every client, then answer comments and messages and report on results — in one place.',
 };
@@ -66,7 +66,7 @@ const FEATURES: Array<{ title: string; body: string }> = [
 const STEPS: Array<{ title: string; body: string }> = [
   {
     title: 'Connect your clients’ accounts',
-    body: 'Sign in with each platform’s official login. Social Square only requests the permissions it uses, and you can disconnect at any time.',
+    body: 'Sign in with each platform’s official login. AHN Social Square only requests the permissions it uses, and you can disconnect at any time.',
   },
   {
     title: 'Create and get approval',
@@ -74,7 +74,7 @@ const STEPS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Publish and report',
-    body: 'Schedule it, let Social Square publish it, then follow the results and share a report.',
+    body: 'Schedule it, let AHN Social Square publish it, then follow the results and share a report.',
   },
 ];
 
@@ -100,7 +100,7 @@ export default async function HomePage({
               height={32}
               className="rounded-md"
             />
-            Social Square
+            AHN Social Square
           </Link>
           <nav
             aria-label="Main"
@@ -145,15 +145,16 @@ export default async function HomePage({
             Every client’s social media, planned, approved and published in one place.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-ink-secondary">
-            Social Square helps marketing agencies run content for many brands at once — from the
-            first idea to the published post, the comments it gets and the report the client reads.
+            AHN Social Square helps marketing agencies run content for many brands at once — from
+            the first idea to the published post, the comments it gets and the report the client
+            reads.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/sign-in"
               className="inline-flex h-11 items-center rounded bg-accent px-5 text-sm font-medium text-accent-ink hover:bg-accent-hover"
             >
-              Sign in to Social Square
+              Sign in to AHN Social Square
             </Link>
             <Link
               href="/sign-in/client"
@@ -287,7 +288,7 @@ export default async function HomePage({
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-8 text-sm text-ink-muted">
-          <span>© {clock.now().getUTCFullYear()} AHN Group · Social Square</span>
+          <span>© {clock.now().getUTCFullYear()} AHN Group · AHN Social Square</span>
           <Link href="/privacy-policy" className="hover:underline">
             Privacy policy
           </Link>

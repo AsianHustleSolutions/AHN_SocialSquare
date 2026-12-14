@@ -34,7 +34,7 @@ export default async function AiAppsPage({ params }: PageProps) {
         {!enabled ? (
           <Empty
             title="AI agents are not enabled for this organization"
-            description="Ask Social Square to turn them on."
+            description="Ask AHN Social Square to turn them on."
           />
         ) : (
           <>
@@ -45,7 +45,7 @@ export default async function AiAppsPage({ params }: PageProps) {
               <CardBody className="space-y-2 text-sm text-ink-secondary">
                 <p>
                   In Claude, ChatGPT or any app that supports MCP connectors, add a custom connector
-                  with this URL, then sign in with your Social Square account and choose this
+                  with this URL, then sign in with your AHN Social Square account and choose this
                   organization:
                 </p>
                 <code className="block break-all rounded bg-surface-sunken px-3 py-2 font-mono text-xs text-ink">

@@ -143,7 +143,7 @@ const context = [
     name: 'list_social_accounts',
     title: 'List connected accounts',
     description:
-      'Lists connected social accounts (Facebook Pages, Instagram, TikTok, YouTube, Pinterest…) with their health. A post targets accounts by these ids. Accounts that need reconnecting can only be fixed by a person in Social Square.',
+      'Lists connected social accounts (Facebook Pages, Instagram, TikTok, YouTube, Pinterest…) with their health. A post targets accounts by these ids. Accounts that need reconnecting can only be fixed by a person in AHN Social Square.',
     tier: 'R',
     scope: 'read',
     permission: 'social_account:read',
@@ -600,7 +600,7 @@ const workflow = [
     name: 'publish_now',
     title: 'Publish now',
     description:
-      'Publishes an APPROVED post to its accounts immediately. Cannot be undone from Social Square. Always requires the user’s confirmation inside Social Square.',
+      'Publishes an APPROVED post to its accounts immediately. Cannot be undone from AHN Social Square. Always requires the user’s confirmation inside AHN Social Square.',
     tier: 'W2',
     scope: 'workflow',
     permission: 'post:publish_now',

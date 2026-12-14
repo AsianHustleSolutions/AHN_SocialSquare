@@ -124,7 +124,7 @@ async function check() {
   const stamp = Date.now();
   const uploadKey = `${CHECK_PREFIX}${stamp}-upload.txt`;
   const serverKey = `${CHECK_PREFIX}${stamp}-server.txt`;
-  const text = 'Social Square bucket check';
+  const text = 'AHN Social Square bucket check';
   const body = new TextEncoder().encode(text);
   let failed = false;
 

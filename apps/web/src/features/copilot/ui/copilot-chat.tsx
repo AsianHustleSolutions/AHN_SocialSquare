@@ -91,8 +91,8 @@ export function CopilotChat({
       >
         {messages.length === 0 ? (
           <p className="text-sm text-ink-secondary">
-            Ask for anything you would do in Social Square: “Plan next week for AHN on Facebook and
-            Instagram”, “What is waiting in the inbox?”, “How did October go?”. Publishing,
+            Ask for anything you would do in AHN Social Square: “Plan next week for AHN on Facebook
+            and Instagram”, “What is waiting in the inbox?”, “How did October go?”. Publishing,
             scheduling and replies always wait for your confirmation here.
           </p>
         ) : null}

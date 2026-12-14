@@ -74,7 +74,7 @@ function clientStanding(status: number, body: XErrorBody): string | undefined {
     return 'X refused the request on billing grounds: the X API credit balance is empty, a spending limit was reached, or the app is not attached to the pay-per-use package. An administrator needs to check Billing in console.x.com; reconnecting will not help.';
   }
   if (/client-forbidden/i.test(body.type ?? '') || body.reason === 'client-not-enrolled') {
-    return 'X refused Social Square’s app access to this endpoint. An administrator needs to check that the app is in the Production environment of the pay-per-use package in console.x.com; reconnecting will not help.';
+    return 'X refused AHN Social Square’s app access to this endpoint. An administrator needs to check that the app is in the Production environment of the pay-per-use package in console.x.com; reconnecting will not help.';
   }
   return undefined;
 }

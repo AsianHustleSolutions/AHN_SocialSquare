@@ -117,7 +117,7 @@ export async function runTool(
     return {
       kind: 'error',
       code: 'VALIDATION_ERROR',
-      message: `“${derived}” is decided by Social Square and cannot be supplied.`,
+      message: `“${derived}” is decided by AHN Social Square and cannot be supplied.`,
       retryable: false,
     };
   }

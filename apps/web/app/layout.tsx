@@ -36,8 +36,8 @@ const body = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Social Square',
-    template: '%s · Social Square',
+    default: 'AHN Social Square',
+    template: '%s · AHN Social Square',
   },
   description:
     'Multi-tenant social media and content operations for agencies — clients, brands, approvals, scheduling, publishing and analytics.',

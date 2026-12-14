@@ -460,7 +460,7 @@ export const serverEnvSchema = z.object({
    * `EMAIL_FROM_NAME` is the name an inbox shows beside it (D-129).
    */
   EMAIL_FROM: z.string().email().default('socialsquare@ahnmedia.com'),
-  EMAIL_FROM_NAME: z.string().trim().min(1).max(80).default('Social Square'),
+  EMAIL_FROM_NAME: z.string().trim().min(1).max(80).default('AHN Social Square'),
   RESEND_API_KEY: optionalString,
 });
 

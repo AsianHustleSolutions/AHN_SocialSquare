@@ -34,7 +34,7 @@ export default async function SignInPage({ searchParams }: PageProps) {
   return (
     <SignInPanel
       entrance="agency"
-      eyebrow="Social Square"
+      eyebrow="AHN Social Square"
       title="Sign in"
       footer={
         <>

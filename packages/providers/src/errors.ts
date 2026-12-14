@@ -169,7 +169,7 @@ export function tokenEndpointFailure(
     return toAppError(platform, {
       ...common,
       kind: 'UNAVAILABLE',
-      userMessage: `${label} refused Social Square's own app credentials. An administrator needs to check them; reconnecting the account will not help.`,
+      userMessage: `${label} refused AHN Social Square's own app credentials. An administrator needs to check them; reconnecting the account will not help.`,
       meta: { ...input.meta, clientStanding: true },
     });
   }

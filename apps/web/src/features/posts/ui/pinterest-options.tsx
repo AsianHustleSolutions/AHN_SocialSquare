@@ -164,7 +164,7 @@ export function PinterestOptionsPanel({
             id={`pinterest-new-board-${socialAccountId}`}
             value={boardName}
             maxLength={50}
-            placeholder="Social Square test"
+            placeholder="AHN Social Square test"
             disabled={disabled || creating}
             onChange={(event) => setBoardName(event.target.value)}
           />
@@ -247,7 +247,7 @@ export function PinterestOptionsPanel({
             hint={
               sandbox
                 ? 'Sandbox boards only — production boards are not visible here.'
-                : 'Secret boards are not listed — Social Square does not have access to them.'
+                : 'Secret boards are not listed — AHN Social Square does not have access to them.'
             }
           >
             <Select
@@ -277,14 +277,14 @@ export function PinterestOptionsPanel({
 
           {missingBoard ? (
             <Alert tone="warning" title="That board is no longer there">
-              The board this pin was filed on has been deleted or is no longer visible to Social
+              The board this pin was filed on has been deleted or is no longer visible to AHN Social
               Square. Pick another one.
             </Alert>
           ) : null}
 
           {!value.boardId ? (
             <p className="text-xs text-warning">
-              Until a board is chosen, the post will not publish — Pinterest has no default and
+              Until a board is chosen, the post will not publish — Pinterest has no default and AHN
               Social Square will not pick one for you.
             </p>
           ) : null}

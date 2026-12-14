@@ -687,7 +687,7 @@ export class LinkedInProvider implements SocialProvider {
     throw toAppError('LINKEDIN', {
       kind: 'VALIDATION',
       message: 'LinkedIn analytics are not implemented',
-      userMessage: 'Social Square does not collect LinkedIn analytics yet.',
+      userMessage: 'AHN Social Square does not collect LinkedIn analytics yet.',
     });
   }
 
@@ -695,7 +695,7 @@ export class LinkedInProvider implements SocialProvider {
     throw toAppError('LINKEDIN', {
       kind: 'VALIDATION',
       message: 'LinkedIn analytics are not implemented',
-      userMessage: 'Social Square does not collect LinkedIn analytics yet.',
+      userMessage: 'AHN Social Square does not collect LinkedIn analytics yet.',
     });
   }
 

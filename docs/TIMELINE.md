@@ -626,6 +626,16 @@ Cách đọc:
 
 ---
 
+### 14/12
+
+- **Đổi tên hiển thị thành "AHN Social Square" và bổ sung ở trang chính sách, điều khoản (yêu cầu gửi lại Meta App Review).** Reviewer yêu cầu: tên app và icon phải hiện trên website, favicon, và đầu trang Privacy Policy, Terms of Service; tiêu đề hai trang phải là "AHN Social Square Privacy Policy" và "AHN Social Square Terms of Service"; và hai văn bản phải nêu rõ "chúng tôi/chúng ta" là ai.
+  - **Tên hiển thị:** mọi chuỗi người dùng thấy (tiêu đề trang, nội dung UI, email gửi đi, Slack, thông báo lỗi, trang review) đổi từ "Social Square" thành "AHN Social Square". Tên gói `@orbit/*`, biến môi trường, cookie và khóa Redis giữ nguyên. Chú thích code và tài liệu trong `docs/` chưa đổi.
+  - **Trang chính sách và điều khoản:** tiêu đề trang và h1 đều có tên đầy đủ. Đầu trang có icon app (`brand/social-square-icon-512.png`, cùng nguồn với favicon). Phần mở đầu định nghĩa "AHN Social Square", "chúng tôi", "chúng ta" là AHN Group, đơn vị vận hành.
+  - **Kiểm tra:** typecheck web đạt; 165 test notifications, validation và Bluesky đạt. Chưa xem trực quan trang chính sách và điều khoản trên trình duyệt.
+  - **Việc của anh:** deploy, mở `/privacy-policy` và `/terms-of-service` để xem icon và tiêu đề, rồi nộp lại cho Meta và các nền tảng khác (đổi tên app ở các portal cũng cần làm).
+
+---
+
 ## Nền tảng mạng xã hội — ngày tích hợp
 
 | Nền tảng | Ngày | Ghi chú |

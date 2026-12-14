@@ -197,7 +197,7 @@ export async function validateAuthorizationRequest(
   if (resource.replace(/\/$/, '') !== mcpResource()) {
     throw new OAuthError(
       'invalid_target',
-      'Tokens are only issued for the Social Square MCP server.',
+      'Tokens are only issued for the AHN Social Square MCP server.',
     );
   }
 
@@ -358,7 +358,7 @@ export async function exchangeAuthorizationCode(input: {
   if (input.resource && input.resource.replace(/\/$/, '') !== mcpResource()) {
     throw new OAuthError(
       'invalid_target',
-      'Tokens are only issued for the Social Square MCP server.',
+      'Tokens are only issued for the AHN Social Square MCP server.',
     );
   }
   if (!pkceMatches(input.codeVerifier, row.codeChallenge)) {
@@ -544,7 +544,7 @@ export async function revokeGrant(ctx: TenantContext, grantId: string): Promise<
       data: {
         revokedAt: clock.now(),
         revokedById: person.userId,
-        revokedReason: orgWide ? 'revoked in Social Square' : 'revoked by its owner',
+        revokedReason: orgWide ? 'revoked in AHN Social Square' : 'revoked by its owner',
       },
     }),
   );

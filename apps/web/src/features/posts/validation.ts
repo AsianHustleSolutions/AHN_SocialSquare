@@ -319,7 +319,7 @@ function requiredSettingMessage(
 ): string {
   switch (id) {
     case 'privacyLevel':
-      return `Choose “Who can see this” for ${account} (${platform}) and save the TikTok settings. TikTok requires it, and Social Square never picks it for you.`;
+      return `Choose “Who can see this” for ${account} (${platform}) and save the TikTok settings. TikTok requires it, and AHN Social Square never picks it for you.`;
     case 'commercialDisclosure':
       return `Say what ${account}'s ${platform} post promotes — your brand, a third party, or both — or turn the disclosure off.`;
     case 'madeForKids':

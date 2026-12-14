@@ -523,7 +523,7 @@ export class PinterestProvider implements SocialProvider {
         kind: 'VALIDATION',
         message: 'Pinterest sandbox cannot create video pins',
         userMessage:
-          'Pinterest’s sandbox does not accept video pins. Use an image while Social Square is in Pinterest sandbox mode.',
+          'Pinterest’s sandbox does not accept video pins. Use an image while AHN Social Square is in Pinterest sandbox mode.',
         meta: { calledPlatform: false },
       });
     }
@@ -861,7 +861,7 @@ export class PinterestProvider implements SocialProvider {
     throw toAppError('PINTEREST', {
       kind: 'VALIDATION',
       message: 'Pinterest account analytics are not built',
-      userMessage: 'Social Square does not collect account-level Pinterest figures yet.',
+      userMessage: 'AHN Social Square does not collect account-level Pinterest figures yet.',
     });
   }
 

@@ -38,13 +38,13 @@ const ERRORS: Record<string, string> = {
   type: 'That is not a video file.',
   title: 'Give the video a title.',
   privacy: 'Choose who can see the video.',
-  kids: 'Say whether the video is made for children. YouTube requires it, and Social Square never assumes it.',
+  kids: 'Say whether the video is made for children. YouTube requires it, and AHN Social Square never assumes it.',
   upload: 'YouTube did not accept the upload. Try again with a different clip.',
 };
 
 const SCOPE_USE: Record<string, string> = {
   'https://www.googleapis.com/auth/youtube.upload':
-    'Upload a video the agency scheduled for this channel. Social Square only ever creates videos — it never edits or deletes one.',
+    'Upload a video the agency scheduled for this channel. AHN Social Square only ever creates videos — it never edits or deletes one.',
   'https://www.googleapis.com/auth/youtube.readonly':
     'List the channels the signed-in account owns, so the agency picks the right one, and read a published video’s status and view counts for the client’s report.',
 };
@@ -83,15 +83,15 @@ export default async function YouTubeReviewPage({ searchParams }: PageProps) {
     <main id="main" className="mx-auto max-w-3xl px-6 py-16">
       <header className="mb-10">
         <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">
-          Social Square
+          AHN Social Square
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-ink">
           YouTube integration — verification review
         </h1>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-ink-secondary">
-          Social Square is a social media management platform. Agencies use it to schedule and
+          AHN Social Square is a social media management platform. Agencies use it to schedule and
           publish content to their clients’ channels. This page lets the Google review team exercise
-          exactly the YouTube integration our customers use, without creating a Social Square
+          exactly the YouTube integration our customers use, without creating a AHN Social Square
           account. It requests the same two scopes as the product and stores nothing: the token
           lives only in this browser session, and Disconnect discards it.
         </p>
@@ -127,7 +127,7 @@ export default async function YouTubeReviewPage({ searchParams }: PageProps) {
           role="status"
           className="mb-6 rounded-md border border-line bg-surface-sunken px-4 py-3 text-sm text-ink"
         >
-          Disconnected. The session was discarded and nothing was kept. To remove Social
+          Disconnected. The session was discarded and nothing was kept. To remove AHN Social
           Square&rsquo;s access from your Google account as well, use{' '}
           <a
             className="text-accent underline"
@@ -152,7 +152,8 @@ export default async function YouTubeReviewPage({ searchParams }: PageProps) {
             ))}
           </ul>
           <P>
-            Social Square does not request the broader <code className="font-mono">youtube</code> or{' '}
+            AHN Social Square does not request the broader{' '}
+            <code className="font-mono">youtube</code> or{' '}
             <code className="font-mono">youtube.force-ssl</code> scopes: it never deletes videos,
             edits playlists or manages comments. Listing a user’s own channels and reading a video’s
             statistics are not possible with <code className="font-mono">youtube.upload</code>{' '}
@@ -231,7 +232,7 @@ export default async function YouTubeReviewPage({ searchParams }: PageProps) {
 
             <Section title="Step 3 — Publish a video (youtube.upload)">
               <P>
-                This is how Social Square publishes a scheduled video: a resumable upload to the
+                This is how AHN Social Square publishes a scheduled video: a resumable upload to the
                 channel. Use any short clip under {REVIEW_MAX_UPLOAD_BYTES / 1024 / 1024} MB. It is
                 private unless you choose otherwise.
               </P>
@@ -257,7 +258,7 @@ export default async function YouTubeReviewPage({ searchParams }: PageProps) {
                     name="title"
                     required
                     maxLength={100}
-                    defaultValue="Social Square verification test"
+                    defaultValue="AHN Social Square verification test"
                     className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2"
                   />
                 </label>
@@ -295,7 +296,7 @@ export default async function YouTubeReviewPage({ searchParams }: PageProps) {
               <P>
                 Discards the session, as Disconnect does in the product. Access to the Google
                 account itself is removed from Google Account → Third-party connections, which lists
-                Social Square.
+                AHN Social Square.
               </P>
               <form method="post" action="/review/youtube/disconnect">
                 <button

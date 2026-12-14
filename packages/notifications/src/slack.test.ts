@@ -249,7 +249,7 @@ describe('rendering', () => {
     const context = JSON.stringify(message.blocks?.[1]);
 
     expect(context).toContain('Acme · Acme Bakery · AHN Media');
-    expect(context).toContain(`<${base.url}|Open in Social Square>`);
+    expect(context).toContain(`<${base.url}|Open in AHN Social Square>`);
   });
 
   it('does not make a link of anything but http(s)', () => {

@@ -27,7 +27,7 @@ export const TOUR_VERSION = 2;
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'welcome',
-    title: 'Welcome to Social Square',
+    title: 'Welcome to AHN Social Square',
     body: 'This tour follows one piece of content from start to finish: set up a client and brand, connect accounts, plan, post, then read the results and answer your audience. Use the buttons or arrow keys; Esc leaves.',
   },
   {

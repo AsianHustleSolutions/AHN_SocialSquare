@@ -432,7 +432,7 @@ export function renderSlackMessage(notice: SlackNotice): SlackMessage {
         elements: [
           {
             type: 'mrkdwn',
-            text: [where, slackLink(notice.url, 'Open in Social Square')]
+            text: [where, slackLink(notice.url, 'Open in AHN Social Square')]
               .filter(Boolean)
               .join('  ·  '),
           },
@@ -444,7 +444,7 @@ export function renderSlackMessage(notice: SlackNotice): SlackMessage {
 
 /** The one message sent when somebody connects Slack, so they know it works. */
 export function renderSlackTest(organizationName: string): SlackMessage {
-  const text = `Social Square is connected. Publishing updates for ${escapeSlack(organizationName)} will appear in this channel.`;
+  const text = `AHN Social Square is connected. Publishing updates for ${escapeSlack(organizationName)} will appear in this channel.`;
   return {
     text,
     blocks: [{ type: 'section', text: { type: 'mrkdwn', text: `:wave: ${text}` } }],

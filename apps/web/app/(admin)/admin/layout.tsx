@@ -28,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <AppShell
       tone="ops"
-      brand={{ label: 'Social Square', href: '/admin', sublabel: 'Platform operations' }}
+      brand={{ label: 'AHN Social Square', href: '/admin', sublabel: 'Platform operations' }}
       groups={shellGroups('/admin', ADMIN_NAV, undefined, { '/plans': pendingPlans })}
       account={{ name: admin.name, email: admin.email }}
     >

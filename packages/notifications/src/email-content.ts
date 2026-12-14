@@ -36,7 +36,7 @@ export function renderEmail(input: EmailNotification): Email {
       input.url,
       '',
       '—',
-      `${input.organizationName} · Social Square`,
+      `${input.organizationName} · AHN Social Square`,
       'You are receiving this because you are a member of this organization.',
     ].join('\n'),
   };

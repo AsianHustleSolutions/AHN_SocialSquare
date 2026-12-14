@@ -84,7 +84,7 @@ export async function prepareAction(
     });
     if (pending >= MAX_PENDING_PER_USER) {
       throw new PlanLimitExceededError('Too many unconfirmed agent actions', {
-        userMessage: `You have ${pending} actions waiting for confirmation. Confirm or reject some in Social Square first.`,
+        userMessage: `You have ${pending} actions waiting for confirmation. Confirm or reject some in AHN Social Square first.`,
       });
     }
 
