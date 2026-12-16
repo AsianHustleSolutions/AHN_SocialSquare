@@ -15,7 +15,12 @@ import {
 import { withTenant } from '@orbit/db';
 import { logger, logError } from '@orbit/observability';
 import { enqueue, healthRateLimitKey, takeToken } from '@orbit/queue';
-import { getProvider, type DecryptedCredential, type SocialProvider } from '@orbit/providers';
+import {
+  getProvider,
+  isManualReadOnly,
+  type DecryptedCredential,
+  type SocialProvider,
+} from '@orbit/providers';
 import { loadAccountCredential, renewNow } from '../credentials.js';
 import { recordHealthVerdict } from './record.js';
 
@@ -38,7 +43,7 @@ const HEALTH_RATE_LIMIT = { capacity: 3, refillWindowMs: 60_000 };
 
 export type ProbeResult =
   | { kind: 'PROBED'; status: SocialAccountStatus; change: HealthChange }
-  | { kind: 'SKIPPED'; reason: 'NOT_DUE' | 'NOT_CONNECTED' }
+  | { kind: 'SKIPPED'; reason: 'NOT_DUE' | 'NOT_CONNECTED' | 'MANUAL_ONLY' }
   | { kind: 'DEFERRED'; retryAfterMs: number }
   /** Found broken once; a second probe decides (D-114). Nothing was recorded. */
   | { kind: 'CONFIRMING'; confirmAt: Date };
@@ -82,6 +87,13 @@ export async function probeAccount(input: ProbeInput): Promise<ProbeResult> {
   // would spend quota to confirm something we already know.
   if (account.status === 'DISABLED' || account.status === 'REVOKED') {
     return { kind: 'SKIPPED', reason: 'NOT_CONNECTED' };
+  }
+
+  // Every probe reaches the platform, and for X that is a billed read. This
+  // path is only ever automatic (sweep, failed publish, confirmation); a person
+  // checks X from the account screen, which calls the provider directly.
+  if (isManualReadOnly(account.platform)) {
+    return { kind: 'SKIPPED', reason: 'MANUAL_ONLY' };
   }
 
   // Re-checked here and not only in the sweep: a job can sit behind a backlog or

@@ -2,6 +2,7 @@ import { clock } from '@orbit/core';
 import { platformDb } from '@orbit/db';
 import { logger } from '@orbit/observability';
 import { enqueue } from '@orbit/queue';
+import { AUTOMATIC_READ_EXCLUDED } from '@orbit/providers';
 
 /**
  * The analytics sweep (T3.2, SRS §18).
@@ -97,6 +98,8 @@ async function sweepPosts(
       // every account's whole history would be due on the first sweep.
       publishedAt: { gte: backfillFrom },
       socialAccount: { deletedAt: null, status: { in: ['ACTIVE', 'NEEDS_RECONNECT'] } },
+      // X is read on a click only (see `AUTOMATIC_READ_EXCLUDED`).
+      platform: { notIn: [...AUTOMATIC_READ_EXCLUDED] },
     },
     select: {
       id: true,
@@ -182,6 +185,7 @@ async function sweepAccounts(
       // rediscover something health already knows.
       status: 'ACTIVE',
       snapshots: { none: { date: today } },
+      platform: { notIn: [...AUTOMATIC_READ_EXCLUDED] },
     },
     select: { id: true, organizationId: true },
     take: SWEEP_BATCH,

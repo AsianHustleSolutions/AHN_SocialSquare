@@ -8,8 +8,8 @@ import { defineCapabilities, type PlatformCapabilities } from '../capabilities.j
  *
  *   • **Every request is billed.** The X API is pay-per-usage: a post costs
  *     $0.015, a post *with a URL* $0.20, and every read is charged per
- *     resource. Nothing here polls more than it must, and analytics read one
- *     post at a time on the sweep's schedule rather than on page views.
+ *     resource. X is post-only on the worker's own schedule (D-131): reads
+ *     happen when a person clicks "Refresh" or "Check now", never on a sweep.
  *   • **The limit is 280 weighted characters**, and the weighting matters in
  *     Vietnamese: "ạ", "ệ" and the rest of Latin Extended Additional count as
  *     two. Hashtags and the destination link are written into the post, so
@@ -168,7 +168,11 @@ export function xCapabilities(apiVersion: string): PlatformCapabilities {
 
     publishing: {
       idempotencyKey: false,
-      /** The account's recent posts can be listed and matched by text. */
+      /**
+       * The account's recent posts can be listed and matched by text. This is
+       * the one read X still gets without a click: it runs only after a publish
+       * whose outcome is unknown, where a blind retry could double-post (D-131).
+       */
       reconcilable: true,
       /**
        * UNVERIFIED for the pay-per-usage plan, which publishes per-endpoint

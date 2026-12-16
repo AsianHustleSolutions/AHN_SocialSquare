@@ -2,6 +2,7 @@ import { HEALTH_PROBE_INTERVAL_MS, clock } from '@orbit/core';
 import { platformDb } from '@orbit/db';
 import { logger } from '@orbit/observability';
 import { enqueue } from '@orbit/queue';
+import { AUTOMATIC_READ_EXCLUDED } from '@orbit/providers';
 
 /**
  * The account-health sweep (docs/ARCHITECTURE.md §5.1, T1.7).
@@ -42,6 +43,8 @@ export async function sweepAccountHealth(correlationId: string): Promise<HealthS
       // states a person put the account into.
       status: { in: ['ACTIVE', 'NEEDS_RECONNECT'] },
       OR: [{ healthCheckedAt: null }, { healthCheckedAt: { lt: cutoff } }],
+      // X is checked on a click only (D-131): every probe is a billed read.
+      platform: { notIn: [...AUTOMATIC_READ_EXCLUDED] },
     },
     select: { id: true, organizationId: true },
     orderBy: { healthCheckedAt: { sort: 'asc', nulls: 'first' } },

@@ -635,6 +635,15 @@ Cách đọc:
   - **Kiểm tra:** typecheck web đạt; 165 test notifications, validation và Bluesky đạt. Chưa xem trực quan trang chính sách và điều khoản trên trình duyệt.
   - **Việc của anh:** deploy, mở `/privacy-policy` và `/terms-of-service` để xem icon và tiêu đề, rồi nộp lại cho Meta và các nền tảng khác (đổi tên app ở các portal cũng cần làm).
 
+### 16/12
+
+- **X chỉ đăng bài, không đọc tự động (D-131).** X tính phí từng lượt đọc, nhưng worker vẫn tự đọc: sweep analytics đọc từng bài X mỗi 6 giờ (bài dưới 7 ngày) hoặc mỗi ngày, và sweep sức khỏe kết nối kiểm tra mỗi giờ.
+  - Hai sweep đó bỏ qua X. Bài X lỗi không còn tự kiểm tra kết nối.
+  - Vẫn đọc khi có người bấm: "Làm mới" analytics và "Kiểm tra ngay" kết nối.
+  - Vẫn giữ việc đọc timeline X khi một lần đăng không rõ thành công hay chưa, để tránh đăng trùng.
+  - **Đánh đổi:** số liệu X chỉ cập nhật khi có người bấm, và lỗi token X chỉ được phát hiện khi có bài đăng lỗi hoặc có người bấm kiểm tra.
+  - **Kiểm tra:** build providers và worker đạt; 813 test unit của providers và worker đạt.
+
 ---
 
 ## Nền tảng mạng xã hội — ngày tích hợp

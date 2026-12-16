@@ -5642,6 +5642,55 @@ other at the top, and integration tests assert the same outcomes on each side.
 
 ---
 
+## D-131 — X is read on a click only
+
+X bills every read per resource, and the worker was reading it on its own
+schedule: the analytics sweep read each X post every 6 hours (7 days old) or
+daily, the account totals daily, and the health sweep checked each X account
+hourly. Each of those is a billed call whether or not anyone looks at the result.
+
+### Decision
+
+X is **post-only** on the worker's own schedule.
+
+- The analytics sweep (posts and account totals) and the health sweep leave X
+  out (`AUTOMATIC_READ_EXCLUDED` in `@orbit/providers`).
+- A failed publish no longer queues a health probe for X, and `probeAccount`
+  refuses X as a backstop for jobs queued before this change (`MANUAL_ONLY`).
+- Reads a person asks for still reach X: "Refresh now" on analytics
+  (`refreshAnalyticsNow`) and "Check now" on the account (`service.ts`) call the
+  provider directly, as before.
+- **Kept on purpose:** `publishing.reconcilable` stays `true`. A publish whose
+  outcome is unknown is still checked against X's timeline before any retry,
+  because a blind retry could double-post. The contract suite requires every
+  platform to have an idempotency key or reconciliation. This read happens only
+  after an ambiguous publish, which is rare.
+- Token refresh and the publish calls (post, media upload) are unchanged; they
+  are not reads of data.
+
+### Reason
+
+Cost. A sweep that reads X's posts every few hours, plus an hourly health probe,
+pays for calls nobody asked for. Posting is what the account is for.
+
+### Alternatives considered
+
+- Set `reconcilable: false` for X, so an ambiguous publish is parked for a
+  person. Rejected for now: it breaks the contract rule above, and it changes
+  publishing semantics. Revisit if the reconcile read turns out to cost enough
+  to matter.
+- Turn off analytics for X in the UI. Rejected: a click should still work.
+
+### Impact
+
+- X analytics and X health update only when someone clicks. A broken X token is
+  found on the next publish that fails, or when someone presses "Check now".
+- Figures for X go stale until someone refreshes them.
+
+**Date:** 16/12/2026
+
+---
+
 ## Superseded decisions
 
 *None yet.*

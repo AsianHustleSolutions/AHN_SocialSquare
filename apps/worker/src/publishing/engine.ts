@@ -32,6 +32,7 @@ import {
 import {
   capabilitiesFor,
   getProvider,
+  isManualReadOnly,
   isThreadContinuation,
   tryGetProvider,
 } from '@orbit/providers';
@@ -1018,6 +1019,10 @@ async function checkAccountAfterCredentialFailure(
     });
     return;
   }
+
+  // A health check is a read. For a platform that is read on a click only
+  // (X, D-131), a failed post is recorded and left for the person to look at.
+  if (isManualReadOnly(subject.platform)) return;
 
   try {
     // One check per account per confirmation window, however many of its

@@ -1,3 +1,5 @@
+export { AUTOMATIC_READ_EXCLUDED, isManualReadOnly } from './automatic-reads.js';
+
 export {
   defineCapabilities,
   metricAvailability,
