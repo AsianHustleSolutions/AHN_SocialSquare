@@ -110,6 +110,15 @@ export interface XProviderOptions extends XClientOptions {
     | undefined;
   pollBudgetMs?: number | undefined;
   pollIntervalMs?: number | undefined;
+  /**
+   * Publish the text only: attachments are dropped before anything is uploaded.
+   *
+   * Media is where X's cost is — each image is several billed requests, and a
+   * post with a link is $0.20 on its own. Off by default, because a post that
+   * goes out without its images is not what the person composed. Set from
+   * `X_TEXT_ONLY` by the worker.
+   */
+  textOnly?: boolean | undefined;
 }
 
 interface TokenResponse {
@@ -173,6 +182,18 @@ interface MediaRef {
   pendingIds: string[];
   /** Epoch ms; the earliest any of them expires. */
   expiresAt: number;
+}
+
+/**
+ * The publish context with its attachments removed, for `textOnly`.
+ *
+ * Media is removed from both places it lives — the context's uploads and the
+ * draft's own list and per-part assignment — so validation, the thread split
+ * and the upload step all see the same, text-only, post.
+ */
+function withoutMedia(ctx: PublishContext): PublishContext {
+  const { threadMedia: _threadMedia, ...draft } = ctx.draft;
+  return { ...ctx, media: [], draft: { ...draft, media: [] } };
 }
 
 export class XProvider implements SocialProvider {
@@ -353,7 +374,8 @@ export class XProvider implements SocialProvider {
 
   // ── Publishing ────────────────────────────────────────────────────────────
 
-  async publish(ctx: PublishContext): Promise<PublishResult> {
+  async publish(input: PublishContext): Promise<PublishResult> {
+    const ctx = this.options.textOnly ? withoutMedia(input) : input;
     const validation = this.validate({
       ...ctx.draft,
       media: ctx.media.map((item) => ({

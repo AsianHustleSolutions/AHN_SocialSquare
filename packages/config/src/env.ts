@@ -362,6 +362,12 @@ export const serverEnvSchema = z.object({
    */
   X_CLIENT_ID: optionalString,
   X_CLIENT_SECRET: optionalString,
+  /**
+   * Publish X posts as text only: attachments are not uploaded, which is most
+   * of what an X post costs. The post goes out without its images, so this is
+   * a deliberate choice, not a default.
+   */
+  X_TEXT_ONLY: flag,
 
   /**
    * ── Bluesky (SRS §7, D-112) ──────────────────────────────────────────────

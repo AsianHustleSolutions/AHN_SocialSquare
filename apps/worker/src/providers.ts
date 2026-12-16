@@ -233,6 +233,7 @@ export function ensureProvidersRegistered(): void {
         clientSecret: env.X_CLIENT_SECRET,
         // Chunked upload, in ranges, so a video is never in memory whole.
         readMediaRange,
+        textOnly: env.X_TEXT_ONLY,
       }),
     );
     registeredAny = true;

@@ -393,6 +393,24 @@ describe('publishing', () => {
     expect(refs.at(-1)?.['publishedText']).toBe('New menu is live\n\n#food #saigon');
   });
 
+  it('publishes text only, and uploads nothing, when textOnly is on', async () => {
+    await provider(api, { textOnly: true }).publish(
+      publishContext({
+        draft: {
+          body: 'Hello from the agency',
+          hashtags: [],
+          mentions: [],
+          media: [{ id: 'img-1', kind: 'IMAGE' }],
+        },
+        media: [image({ altText: 'A bowl of pho' })],
+      }),
+    );
+
+    expect(api.callsTo(/media\/upload/)).toHaveLength(0);
+    expect(api.callsTo(/media\/metadata/)).toHaveLength(0);
+    expect(api.jsonTo(/\/2\/tweets/)).toEqual({ text: 'Hello from the agency' });
+  });
+
   it('uploads an image in the v2 steps, sets its alt text, then attaches it', async () => {
     await provider(api).publish(publishContext({ media: [image({ altText: 'A bowl of pho' })] }));
 

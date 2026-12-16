@@ -643,6 +643,7 @@ Cách đọc:
   - Vẫn giữ việc đọc timeline X khi một lần đăng không rõ thành công hay chưa, để tránh đăng trùng.
   - **Đánh đổi:** số liệu X chỉ cập nhật khi có người bấm, và lỗi token X chỉ được phát hiện khi có bài đăng lỗi hoặc có người bấm kiểm tra.
   - **Kiểm tra:** build providers và worker đạt; 813 test unit của providers và worker đạt.
+- **Chế độ X chỉ đăng chữ (`X_TEXT_ONLY`).** Ảnh và video là phần tốn nhiều lượt gọi X nhất, nên bật biến này thì bài X đi không kèm media. Mặc định tắt, vì bài sẽ đăng mà không có ảnh. Test: 844 test unit providers, config và worker đạt.
 
 ---
 
