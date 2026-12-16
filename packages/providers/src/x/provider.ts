@@ -119,6 +119,12 @@ export interface XProviderOptions extends XClientOptions {
    * `X_TEXT_ONLY` by the worker.
    */
   textOnly?: boolean | undefined;
+  /**
+   * Write each `https://host/path` as plain text, `host[.]tld/path`, so X does
+   * not see a link to bill at the link rate. Readers cannot click it. Set from
+   * `X_PLAIN_LINKS`; off by default.
+   */
+  plainLinks?: boolean | undefined;
 }
 
 interface TokenResponse {
@@ -191,6 +197,20 @@ interface MediaRef {
  * draft's own list and per-part assignment — so validation, the thread split
  * and the upload step all see the same, text-only, post.
  */
+function withPlainLinks(ctx: PublishContext): PublishContext {
+  return { ...ctx, draft: { ...ctx.draft, body: plainUrls(ctx.draft.body) } };
+}
+
+/** `https://ahnsocialsquare.site/x` becomes `ahnsocialsquare[.]site/x`. */
+export function plainUrls(text: string): string {
+  return text.replace(/https?:\/\/(\S+)/g, (_match, rest: string) => {
+    const slash = rest.indexOf('/');
+    const host = slash === -1 ? rest : rest.slice(0, slash);
+    const path = slash === -1 ? '' : rest.slice(slash);
+    return host.replace(/\./g, '[.]') + path;
+  });
+}
+
 function withoutMedia(ctx: PublishContext): PublishContext {
   const { threadMedia: _threadMedia, ...draft } = ctx.draft;
   return { ...ctx, media: [], draft: { ...draft, media: [] } };
@@ -375,7 +395,8 @@ export class XProvider implements SocialProvider {
   // ── Publishing ────────────────────────────────────────────────────────────
 
   async publish(input: PublishContext): Promise<PublishResult> {
-    const ctx = this.options.textOnly ? withoutMedia(input) : input;
+    const stripped = this.options.textOnly ? withoutMedia(input) : input;
+    const ctx = this.options.plainLinks ? withPlainLinks(stripped) : stripped;
     const validation = this.validate({
       ...ctx.draft,
       media: ctx.media.map((item) => ({
@@ -1011,7 +1032,11 @@ function readMediaRef(ref: Record<string, unknown> | undefined): MediaRef | unde
 }
 
 function withoutLinks(text: string): string {
-  return text.replace(/https?:\/\/\S+/g, '').trim();
+  // Both forms: a link X rewrites, and one written plain (`host[.]tld`).
+  return text
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\S*\[\.\]\S*/g, '')
+    .trim();
 }
 
 function sleep(ms: number, signal?: AbortSignal | undefined): Promise<void> {

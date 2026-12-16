@@ -368,6 +368,8 @@ export const serverEnvSchema = z.object({
    * a deliberate choice, not a default.
    */
   X_TEXT_ONLY: flag,
+  /** Write X links as plain text (`host[.]tld`), so they are not billed as links. */
+  X_PLAIN_LINKS: flag,
 
   /**
    * ── Bluesky (SRS §7, D-112) ──────────────────────────────────────────────

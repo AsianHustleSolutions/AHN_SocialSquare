@@ -234,6 +234,7 @@ export function ensureProvidersRegistered(): void {
         // Chunked upload, in ranges, so a video is never in memory whole.
         readMediaRange,
         textOnly: env.X_TEXT_ONLY,
+        plainLinks: env.X_PLAIN_LINKS,
       }),
     );
     registeredAny = true;

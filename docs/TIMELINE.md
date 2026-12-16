@@ -644,6 +644,7 @@ Cách đọc:
   - **Đánh đổi:** số liệu X chỉ cập nhật khi có người bấm, và lỗi token X chỉ được phát hiện khi có bài đăng lỗi hoặc có người bấm kiểm tra.
   - **Kiểm tra:** build providers và worker đạt; 813 test unit của providers và worker đạt.
 - **Chế độ X chỉ đăng chữ (`X_TEXT_ONLY`).** Ảnh và video là phần tốn nhiều lượt gọi X nhất, nên bật biến này thì bài X đi không kèm media. Mặc định tắt, vì bài sẽ đăng mà không có ảnh. Test: 844 test unit providers, config và worker đạt.
+- **Link X viết dạng chữ (`X_PLAIN_LINKS`).** `https://host/path` đăng thành `host[.]tld/path`, để X không coi là link (bị tính $0.20). Người đọc không bấm được. Đối chiếu khi publish mơ hồ cũng bỏ qua dạng này, để không đăng trùng. Mặc định tắt. Test: 845 test unit đạt; chưa có test riêng cho đối chiếu với dạng chữ.
 
 ---
 

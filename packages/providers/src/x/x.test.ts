@@ -393,6 +393,23 @@ describe('publishing', () => {
     expect(refs.at(-1)?.['publishedText']).toBe('New menu is live\n\n#food #saigon');
   });
 
+  it('writes links as plain text when plainLinks is on, so X sees no link', async () => {
+    await provider(api, { plainLinks: true }).publish(
+      publishContext({
+        draft: {
+          body: 'Đọc thêm https://ahnsocialsquare.site/bai-viet nhé',
+          hashtags: [],
+          mentions: [],
+          media: [],
+        },
+      }),
+    );
+
+    expect(api.jsonTo(/\/2\/tweets/)).toEqual({
+      text: 'Đọc thêm ahnsocialsquare[.]site/bai-viet nhé',
+    });
+  });
+
   it('publishes text only, and uploads nothing, when textOnly is on', async () => {
     await provider(api, { textOnly: true }).publish(
       publishContext({
